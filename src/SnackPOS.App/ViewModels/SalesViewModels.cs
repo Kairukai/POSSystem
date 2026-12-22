@@ -12,7 +12,7 @@ namespace SnackPOS.App.ViewModels;
 
 public sealed partial class SalesHistoryViewModel(ShopContext ctx, ShellViewModel shell) : PageViewModel(ctx, shell)
 {
-    public override string Title => "Sales";
+    public override string Title => "Transactions";
 
     public ObservableCollection<SaleRow> Rows { get; } = [];
 
@@ -106,28 +106,28 @@ public sealed partial class SaleDetailsViewModel(ShopContext ctx, ShellViewModel
     public string DiscountText => "−" + M(sale.DiscountMinor);
     public string TotalText => M(sale.TotalMinor);
     public string PaymentText => sale.PaymentMethod == PaymentMethod.Cash
-        ? $"Cash: received {M(sale.AmountTenderedMinor)}, change {M(sale.ChangeMinor)}"
+        ? $"Cash: tendered {M(sale.AmountTenderedMinor)}, change {M(sale.ChangeMinor)}"
         : "GCash" + (sale.PaymentReference is { } r ? $" (ref. {r})" : "");
     public bool IsVoided => sale.Status == SaleStatus.Voided;
     public bool CanVoid => !IsVoided;
-    public string VoidedText => "Cancelled" +
+    public string VoidedText => "Voided" +
         (sale.VoidedAt is { } at ? " on " + at.ToString("d MMM, h:mm tt", CultureInfo.InvariantCulture) : "") +
         (string.IsNullOrEmpty(sale.VoidReason) ? "" : $": {sale.VoidReason}");
 
     [RelayCommand]
     private async Task Void()
     {
-        if (!await shell.Confirm($"Cancel sale #{sale.Id}?",
+        if (!await shell.Confirm($"Void sale #{sale.Id}?",
                 $"The {M(sale.TotalMinor)} will be taken out of the totals and the items put back in stock. Only do this if the money was given back or never received.",
-                "Cancel this sale", "Keep the sale", danger: true))
+                "Void sale", "Cancel", danger: true))
             return;
-        var reason = await shell.AskText("Why was it cancelled?", "Reason (you can leave this empty)", ok: "Done", allowEmpty: true);
+        var reason = await shell.AskText("Void reason", "Reason (optional)", ok: "Void sale", allowEmpty: true);
         if (reason is null) return;
         try
         {
             ctx.Sales.VoidSale(sale.Id, reason);
             ctx.Log.Info($"Sale {sale.Id} voided.");
-            shell.ShowToast("Sale cancelled. Stock put back.");
+            shell.ShowToast("Sale voided. Inventory restored.");
             Close(true);
         }
         catch (UserFacingException ex)
@@ -137,7 +137,7 @@ public sealed partial class SaleDetailsViewModel(ShopContext ctx, ShellViewModel
         catch (Exception ex)
         {
             ctx.Log.Error("Void failed", ex);
-            shell.ShowMessage("Couldn't cancel the sale. Please try again.");
+            shell.ShowMessage("The sale could not be voided. Try again.");
         }
     }
 

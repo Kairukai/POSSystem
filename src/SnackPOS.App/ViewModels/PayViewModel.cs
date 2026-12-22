@@ -167,7 +167,7 @@ public sealed partial class PayViewModel : DialogViewModel
         catch (Exception ex)
         {
             _ctx.Log.Error("Saving sale failed", ex);
-            _shell.ShowMessage("Couldn't save the sale. Please try again.");
+            _shell.ShowMessage("The sale could not be saved. Try again.");
         }
         finally
         {

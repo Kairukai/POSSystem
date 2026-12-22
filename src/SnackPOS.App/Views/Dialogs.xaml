@@ -112,17 +112,17 @@
 
     <DataTemplate DataType="{x:Type vm:QuickStockItemViewModel}">
         <StackPanel Width="620">
-            <TextBlock Text="New stock item" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}"/>
-            <TextBlock Text="Something you buy and use up, like coffee beans, milk or cups." Style="{StaticResource MutedText}" Margin="0,4,0,0"/>
+            <TextBlock Text="New inventory item" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}"/>
+            <TextBlock Text="Ingredients and supplies, e.g. coffee beans, milk, cups." Style="{StaticResource MutedText}" Margin="0,4,0,0"/>
             <TextBlock Text="Name" Style="{StaticResource Label}"/>
             <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" infra:FocusOnLoad.Enabled="True"/>
-            <TextBlock Text="How do you measure it?" Style="{StaticResource Label}"/>
+            <TextBlock Text="Unit of measure" Style="{StaticResource Label}"/>
             <StackPanel Orientation="Horizontal">
                 <Button Style="{StaticResource PillButton}" Content="Grams" Tag="{Binding IsGrams}" Command="{Binding GramsCommand}"/>
                 <Button Style="{StaticResource PillButton}" Content="ml" Tag="{Binding IsMl}" Command="{Binding MlCommand}"/>
                 <Button Style="{StaticResource PillButton}" Content="Pieces" Tag="{Binding IsPieces}" Command="{Binding PiecesCommand}"/>
             </StackPanel>
-            <TextBlock Text="You can add pack size and low-stock warning later in Stock." Style="{StaticResource MutedText}"/>
+            <TextBlock Text="Pack size and reorder level can be set later in Inventory." Style="{StaticResource MutedText}"/>
             <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" Margin="0,12,0,0"
                        Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"/>
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">

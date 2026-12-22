@@ -27,7 +27,7 @@
                 <TextBlock Text="Name" Style="{StaticResource Label}"/>
                 <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" infra:FocusOnLoad.Enabled="True"/>
 
-                <TextBlock Text="Category (the tab it shows under)" Style="{StaticResource Label}"/>
+                <TextBlock Text="Category" Style="{StaticResource Label}"/>
                 <ComboBox ItemsSource="{Binding CategoryOptions}" SelectedItem="{Binding SelectedCategory}" DisplayMemberPath="Name"
                           HorizontalAlignment="Left" MinWidth="360"/>
 
@@ -53,30 +53,30 @@
                         </Button>
                         <Button Style="{StaticResource LinkButton}" Content="Remove photo" Command="{Binding RemovePhotoCommand}" HorizontalAlignment="Left"
                                 Margin="0,6,0,0" Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVisibility}}"/>
-                        <TextBlock Text="Shown on the sell screen tile." Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
+                        <TextBlock Text="Displayed on the item tile." Style="{StaticResource MutedText}" Margin="0,6,0,0"/>
                     </StackPanel>
                 </StackPanel>
 
                 <!-- Kind: only chosen when adding -->
                 <StackPanel Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="What kind of item is it?" Style="{StaticResource Label}"/>
+                    <TextBlock Text="Item type" Style="{StaticResource Label}"/>
                     <UniformGrid Columns="2">
                         <Button Style="{StaticResource PillButton}" Tag="{Binding IsAsIs}" Command="{Binding ChooseAsIsCommand}" Padding="16,10">
                             <StackPanel>
-                                <TextBlock Text="Sold as-is" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Packaged: chips, candy, bottled drinks" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Resale item" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Packaged goods, tracked as their own stock" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                         <Button Style="{StaticResource PillButton}" Tag="{Binding IsMadeFromIngredients}" Command="{Binding ChooseIngredientsCommand}" Padding="16,10">
                             <StackPanel>
-                                <TextBlock Text="Made from ingredients" FontWeight="SemiBold" HorizontalAlignment="Center"/>
-                                <TextBlock Text="Coffee, juice, food you prepare" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Prepared item" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="Uses a recipe of inventory items" FontSize="15" FontWeight="Normal" HorizontalAlignment="Center"/>
                             </StackPanel>
                         </Button>
                     </UniformGrid>
                 </StackPanel>
 
-                <!-- ===== Sold as-is ===== -->
+                <!-- ===== Resale item ===== -->
                 <StackPanel Visibility="{Binding IsAsIs, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Text="Price" Style="{StaticResource Label}"/>
                     <DockPanel HorizontalAlignment="Left">
@@ -84,25 +84,25 @@
                         <TextBox Text="{Binding FirstSize.PriceText, UpdateSourceTrigger=PropertyChanged}" Width="200"/>
                     </DockPanel>
                     <StackPanel Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}">
-                        <TextBlock Text="How many do you have now? (you can leave this empty)" Style="{StaticResource Label}"/>
+                        <TextBlock Text="Opening stock (optional)" Style="{StaticResource Label}"/>
                         <TextBox Text="{Binding StartingStockText, UpdateSourceTrigger=PropertyChanged}" Width="200" HorizontalAlignment="Left"/>
                     </StackPanel>
-                    <TextBlock Text="Warn me when there are only … left" Style="{StaticResource Label}"/>
+                    <TextBlock Text="Reorder level" Style="{StaticResource Label}"/>
                     <TextBox Text="{Binding LowStockText, UpdateSourceTrigger=PropertyChanged}" Width="200" HorizontalAlignment="Left"/>
                 </StackPanel>
 
-                <!-- ===== Made from ingredients ===== -->
+                <!-- ===== Prepared item ===== -->
                 <StackPanel Visibility="{Binding IsMadeFromIngredients, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="Does it come in sizes?" Style="{StaticResource Label}"/>
+                    <TextBlock Text="Pricing" Style="{StaticResource Label}"/>
                     <StackPanel Orientation="Horizontal">
-                        <Button Style="{StaticResource PillButton}" Content="One price" Tag="{Binding HasSizes, Converter={StaticResource Not}}" Command="{Binding UseOnePriceCommand}"/>
-                        <Button Style="{StaticResource PillButton}" Content="Sizes (Small, Large…)" Tag="{Binding HasSizes}" Command="{Binding UseSizesCommand}"/>
+                        <Button Style="{StaticResource PillButton}" Content="Single price" Tag="{Binding HasSizes, Converter={StaticResource Not}}" Command="{Binding UseOnePriceCommand}"/>
+                        <Button Style="{StaticResource PillButton}" Content="Multiple sizes" Tag="{Binding HasSizes}" Command="{Binding UseSizesCommand}"/>
                     </StackPanel>
 
                     <Border Background="{DynamicResource WarnSoft}" CornerRadius="{DynamicResource RadiusSmall}" Padding="16,12" Margin="0,8,0,0"
                             Visibility="{Binding HasNoStockItems, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Foreground="{DynamicResource Warn}"
-                                   Text="You haven't added any stock items yet (coffee beans, milk, cups…). Tap “+ New stock item” below to add them."/>
+                                   Text="No inventory items yet. Use “+ New inventory item” below to create them."/>
                     </Border>
 
                     <ItemsControl ItemsSource="{Binding Sizes}" Margin="0,8,0,0">
@@ -132,7 +132,7 @@
                                                     Command="{Binding Owner.RemoveSizeCommand}" CommandParameter="{Binding}"/>
                                         </Grid>
 
-                                        <TextBlock Text="What does one serving use?" Style="{StaticResource Label}" Margin="0,18,0,6"/>
+                                        <TextBlock Text="Recipe (per serving)" Style="{StaticResource Label}" Margin="0,18,0,6"/>
                                         <ItemsControl ItemsSource="{Binding Ingredients}">
                                             <ItemsControl.ItemTemplate>
                                                 <DataTemplate DataType="vm:IngredientEditorViewModel">
@@ -148,7 +148,7 @@
                                         </ItemsControl>
                                         <StackPanel Orientation="Horizontal">
                                             <Button Content="+ Add ingredient" Command="{Binding AddIngredientCommand}"/>
-                                            <Button Content="+ New stock item" Style="{StaticResource QuietButton}" Margin="12,0,0,0"
+                                            <Button Content="+ New inventory item" Style="{StaticResource QuietButton}" Margin="12,0,0,0"
                                                     Command="{Binding Owner.NewStockItemCommand}"/>
                                         </StackPanel>
                                     </StackPanel>

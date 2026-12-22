@@ -13,7 +13,7 @@ namespace SnackPOS.App.ViewModels;
 
 public sealed partial class StockViewModel(ShopContext ctx, ShellViewModel shell) : PageViewModel(ctx, shell)
 {
-    public override string Title => "Stock";
+    public override string Title => "Inventory";
 
     public ObservableCollection<StockRow> Rows { get; } = [];
 
@@ -36,8 +36,8 @@ public sealed partial class StockViewModel(ShopContext ctx, ShellViewModel shell
         {
             var all = Ctx.Inventory.GetStockLevels();
             var lowCount = all.Count(l => l.IsLow);
-            Summary = all.Count == 0 ? "" : lowCount == 0 ? "Nothing is running low." :
-                lowCount == 1 ? "1 item is running low." : $"{lowCount} items are running low.";
+            Summary = all.Count == 0 ? "" : lowCount == 0 ? "All items above reorder level." :
+                lowCount == 1 ? "1 item below reorder level." : $"{lowCount} items below reorder level.";
             Rows.Clear();
             foreach (var l in OnlyLow ? all.Where(l => l.IsLow) : all) Rows.Add(new StockRow(l));
             IsEmpty = all.Count == 0;
@@ -82,8 +82,8 @@ public sealed class StockRow(StockLevel level)
     public string PackText => Level.PackSize is { } size && Level.Quantity > 0
         ? $"about {(Level.Quantity / (decimal)size).ToString("0.#", CultureInfo.InvariantCulture)} {Plural(Level.PackName ?? "pack", Level.Quantity != size)}"
         : "";
-    public string LowText => IsNegative ? "Below zero – please count it" : IsLow ? "Running low" : "";
-    public string Kind => Level.IsSoldAsIs ? "Menu item (sold as-is)" : "Ingredient";
+    public string LowText => IsNegative ? "Negative – recount required" : IsLow ? "Below reorder level" : "";
+    public string Kind => Level.IsSoldAsIs ? "Resale item" : "Ingredient / supply";
 
     internal static string Plural(string word, bool many) =>
         !many || word.EndsWith('s') ? word : word.EndsWith('x') || word.EndsWith("ch", StringComparison.Ordinal) || word.EndsWith("sh", StringComparison.Ordinal) ? word + "es" : word + "s";
@@ -116,23 +116,23 @@ public sealed partial class StockChangeViewModel : DialogViewModel
     public string ItemName => _level.Name;
     public string Title => Mode switch
     {
-        StockChangeMode.Restock => $"Bought more {_level.Name}",
-        StockChangeMode.Count => $"Count {_level.Name}",
-        _ => $"{_level.Name} used up or thrown away",
+        StockChangeMode.Restock => $"Receive: {_level.Name}",
+        StockChangeMode.Count => $"Stock count: {_level.Name}",
+        _ => $"Write-off: {_level.Name}",
     };
     public string Question => Mode switch
     {
-        StockChangeMode.Restock => "How much did you buy?",
-        StockChangeMode.Count => "How much is really there now?",
-        _ => "How much?",
+        StockChangeMode.Restock => "Quantity received",
+        StockChangeMode.Count => "Counted quantity",
+        _ => "Quantity written off",
     };
-    public string RecordedText => $"SnackPOS has {_level.QuantityText} recorded.";
+    public string RecordedText => $"System quantity: {_level.QuantityText}";
     public bool IsUsedUp => Mode == StockChangeMode.UsedUp;
     public bool CanUsePacks => Mode == StockChangeMode.Restock && _level.PackSize is not null;
     public string PackChoiceText => $"In {StockRow.Plural(_level.PackName ?? "pack", true)} ({StockUnits.FormatQuantity(_level.PackSize ?? 0, _level.Unit)} each)";
     public string UnitChoiceText => $"In {_level.Unit.DisplayName()}";
     public string UnitText => InPacks ? StockRow.Plural(_level.PackName ?? "pack", true) : _level.Unit.DisplayName();
-    public IReadOnlyList<string> Reasons { get; } = ["Spilled", "Expired", "Damaged", "Staff / own use", "Other"];
+    public IReadOnlyList<string> Reasons { get; } = ["Spilled", "Expired", "Damaged", "Staff use", "Other"];
 
     [ObservableProperty] private bool _inPacks;
     [ObservableProperty] private string _amountText = "";
@@ -164,11 +164,11 @@ public sealed partial class StockChangeViewModel : DialogViewModel
 
     private string Preview(long amount) => Mode switch
     {
-        StockChangeMode.Restock => $"New amount: {StockUnits.FormatQuantity(_level.Quantity + amount, _level.Unit)}",
+        StockChangeMode.Restock => $"New balance: {StockUnits.FormatQuantity(_level.Quantity + amount, _level.Unit)}",
         StockChangeMode.Count => amount == _level.Quantity
-            ? "That matches what SnackPOS has. 👍"
-            : $"That is {StockUnits.FormatQuantity(Math.Abs(amount - _level.Quantity), _level.Unit)} {(amount > _level.Quantity ? "more" : "less")} than recorded.",
-        _ => $"New amount: {StockUnits.FormatQuantity(_level.Quantity - amount, _level.Unit)}",
+            ? "Matches the system quantity."
+            : $"Variance: {(amount > _level.Quantity ? "+" : "−")}{StockUnits.FormatQuantity(Math.Abs(amount - _level.Quantity), _level.Unit)}",
+        _ => $"New balance: {StockUnits.FormatQuantity(_level.Quantity - amount, _level.Unit)}",
     };
 
     /// <summary>Amount in base units (g / ml / pcs). Packs may be fractional ("1.5 boxes").</summary>
@@ -188,7 +188,7 @@ public sealed partial class StockChangeViewModel : DialogViewModel
     {
         if (!TryAmount(out var amount))
         {
-            Error = InPacks ? "Please type a number, like 2 or 1.5." : $"Please type a whole number of {_level.Unit.DisplayName()}.";
+            Error = InPacks ? "Enter a number, e.g. 2 or 1.5." : $"Enter a whole number of {_level.Unit.DisplayName()}.";
             return;
         }
         try
@@ -204,7 +204,7 @@ public sealed partial class StockChangeViewModel : DialogViewModel
                 default:
                     if (amount <= 0)
                     {
-                        Error = "Please type how much.";
+                        Error = "Enter a quantity.";
                         return;
                     }
                     _ctx.Inventory.Adjust(_level.StockItemId, -amount, Reason.Length > 0 ? Reason : null);
@@ -343,7 +343,7 @@ public sealed partial class StockItemEditorViewModel : PageViewModel
         }
         if (!TryWhole(StartingText, out var starting, allowEmpty: true))
         {
-            Shell.ShowMessage($"“How much do you have now?” must be a whole number of {UnitText}.");
+            Shell.ShowMessage($"Opening stock must be a whole number of {UnitText}.");
             return;
         }
 

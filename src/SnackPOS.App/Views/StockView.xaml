@@ -7,10 +7,10 @@
              xmlns:views="clr-namespace:SnackPOS.App.Views"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:StockViewModel}">
     <DockPanel>
-        <views:PageHeader DockPanel.Dock="Top" Title="Stock"/>
+        <views:PageHeader DockPanel.Dock="Top" Title="Inventory"/>
         <Border DockPanel.Dock="Top" Padding="40,20,40,0">
             <DockPanel>
-                <Button Content="+ Add stock item" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}"/>
+                <Button Content="+ Add inventory item" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}"/>
                 <TextBlock Text="{Binding Summary}" VerticalAlignment="Center" Margin="20,0,0,0" Foreground="{DynamicResource Muted}"/>
                 <Button DockPanel.Dock="Right" Margin="24,0,0,0" Command="{Binding PrintCommand}" AutomationProperties.Name="Print">
                     <StackPanel Orientation="Horizontal">
@@ -18,7 +18,7 @@
                         <TextBlock Text="Print" VerticalAlignment="Center"/>
                     </StackPanel>
                 </Button>
-                <CheckBox Content="Only show what's running low" IsChecked="{Binding OnlyLow}" HorizontalAlignment="Right"/>
+                <CheckBox Content="Low stock only" IsChecked="{Binding OnlyLow}" HorizontalAlignment="Right"/>
             </DockPanel>
         </Border>
         <Grid>
@@ -54,11 +54,11 @@
                                                 <Setter Property="CommandParameter" Value="{Binding}"/>
                                             </Style>
                                         </WrapPanel.Resources>
-                                        <Button Content="Bought more" Background="{DynamicResource AccentSoft}" BorderBrush="Transparent"
+                                        <Button Content="Receive" Background="{DynamicResource AccentSoft}" BorderBrush="Transparent"
                                                 Command="{Binding DataContext.RestockCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                                         <Button Content="Count"
                                                 Command="{Binding DataContext.CountCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
-                                        <Button Content="Used up"
+                                        <Button Content="Write-off"
                                                 Command="{Binding DataContext.UsedUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
                                         <Button Content="History" Style="{StaticResource QuietButton}" Margin="8,4,0,4" Padding="16,6" CommandParameter="{Binding}"
                                                 Command="{Binding DataContext.HistoryCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"/>
@@ -74,9 +74,9 @@
             <Border Style="{StaticResource Card}" Margin="40,16" VerticalAlignment="Top" Padding="28"
                     Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
                 <StackPanel>
-                    <TextBlock Text="No stock items yet" Style="{StaticResource Heading}"/>
+                    <TextBlock Text="No inventory items" Style="{StaticResource Heading}"/>
                     <TextBlock Foreground="{DynamicResource Muted}" Margin="0,8,0,0"
-                               Text="Stock items are what you buy and use up: coffee beans, milk, sugar, cups. Packaged snacks you add in Menu (“Sold as-is”) show up here by themselves."/>
+                               Text="Ingredients and supplies, e.g. coffee beans, milk, cups. Resale items added in Menu appear here automatically."/>
                 </StackPanel>
             </Border>
         </Grid>

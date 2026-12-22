@@ -96,7 +96,7 @@ public sealed partial class ReportsViewModel : PageViewModel
             Stats.Add(new StatCard("GCash", Money(s.GCashMinor), "", false));
             Stats.Add(new StatCard("Discounts given", Money(s.DiscountMinor),
                 s.DiscountedSalesCount == 0 ? "" : $"{s.DiscountedSalesCount} senior/PWD {(s.DiscountedSalesCount == 1 ? "sale" : "sales")}", false));
-            Stats.Add(new StatCard("Cancelled", s.VoidedCount.ToString(CultureInfo.InvariantCulture),
+            Stats.Add(new StatCard("Voids", s.VoidedCount.ToString(CultureInfo.InvariantCulture),
                 s.VoidedCount == 0 ? "" : Money(s.VoidedMinor) + " (not counted)", false));
             HasSales = s.SalesCount > 0;
 

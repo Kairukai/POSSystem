@@ -37,10 +37,10 @@ public sealed partial class CashCountViewModel : PageViewModel
         get
         {
             if (!TryNumbers(out var expected, out var counted)) return "";
-            if (counted == expected) return "The drawer is exactly right. 👍";
+            if (counted == expected) return "Balanced: no variance.";
             return counted < expected
-                ? $"{Money(expected - counted)} short"
-                : $"{Money(counted - expected)} extra";
+                ? $"Short by {Money(expected - counted)}"
+                : $"Over by {Money(counted - expected)}";
         }
     }
 
@@ -72,8 +72,8 @@ public sealed partial class CashCountViewModel : PageViewModel
             var last = Ctx.Reports.GetLatestCashCount(Ctx.Today);
             LastCountText = last is null ? "" :
                 $"Last count today at {last.CreatedAt:h:mm tt}: counted {Money(last.CountedMinor)}, expected {Money(last.ExpectedMinor)}" +
-                (last.DifferenceMinor == 0 ? " (exactly right)." :
-                    last.DifferenceMinor < 0 ? $" ({Money(-last.DifferenceMinor)} short)." : $" ({Money(last.DifferenceMinor)} extra).");
+                (last.DifferenceMinor == 0 ? " (balanced)." :
+                    last.DifferenceMinor < 0 ? $" (short {Money(-last.DifferenceMinor)})." : $" (over {Money(last.DifferenceMinor)}).");
         }, "load today's cash");
         Refresh();
     }
@@ -88,12 +88,12 @@ public sealed partial class CashCountViewModel : PageViewModel
     {
         if (!Ctx.Money.TryParse(OpeningOrZero, out var opening))
         {
-            Shell.ShowMessage("Please type the cash you started the day with (or leave it empty for none).");
+            Shell.ShowMessage("Enter the opening float, or leave it empty for none.");
             return;
         }
         if (!Ctx.Money.TryParse(CountedText, out var counted))
         {
-            Shell.ShowMessage("Please type how much cash is in the drawer now.");
+            Shell.ShowMessage("Enter the counted cash.");
             return;
         }
         if (!Try(() =>

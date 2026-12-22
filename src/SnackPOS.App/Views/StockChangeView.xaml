@@ -24,7 +24,7 @@
                    Visibility="{Binding PreviewText, Converter={StaticResource NullToVisibility}}"/>
 
         <StackPanel Visibility="{Binding IsUsedUp, Converter={StaticResource BoolToVisibility}}">
-            <TextBlock Text="Why? (optional)" Style="{StaticResource Label}"/>
+            <TextBlock Text="Reason (optional)" Style="{StaticResource Label}"/>
             <ItemsControl ItemsSource="{Binding Reasons}">
                 <ItemsControl.ItemsPanel>
                     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>

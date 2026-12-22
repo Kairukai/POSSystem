@@ -24,17 +24,17 @@ public sealed partial class FirstRunViewModel(ShopContext ctx, ShellViewModel sh
     {
         if (string.IsNullOrWhiteSpace(ShopName))
         {
-            Error = "Please type the name of your shop.";
+            Error = "Enter the business name.";
             return;
         }
         if (!PinHasher.IsValidPin(Pin))
         {
-            Error = "The PIN must be 4 to 8 numbers.";
+            Error = "PIN must be 4–8 digits.";
             return;
         }
         if (Pin != PinAgain)
         {
-            Error = "The two PINs are not the same. Please type them again.";
+            Error = "PINs do not match.";
             PinAgain = "";
             return;
         }

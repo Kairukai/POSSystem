@@ -19,7 +19,7 @@ public sealed partial class EndOfMonthViewModel(ShopContext ctx, ShellViewModel 
 
     private DateOnly _month = ExpenseService.MonthOf(month ?? ctx.Reports.Today);
 
-    public override string Title => "End of month";
+    public override string Title => "Month-end";
 
     public string MonthName => _month.ToString("MMMM yyyy", Inv);
     public bool CanGoNext => _month < ExpenseService.MonthOf(Ctx.Reports.Today);
@@ -60,7 +60,7 @@ public sealed partial class EndOfMonthViewModel(ShopContext ctx, ShellViewModel 
             foreach (var e in Ctx.Expenses.GetExpenses(_month)) Expenses.Add(new ExpenseRowViewModel(this, e, Ctx.Money.FormatPlain(e.AmountMinor)));
             var previous = Expenses.Count == 0 ? Ctx.Expenses.GetPreviousMonthWithExpenses(_month) : null;
             CanCopy = previous is not null;
-            CopyText = previous is { } p ? $"Copy the expenses from {p.ToString("MMMM yyyy", Inv)}" : "";
+            CopyText = previous is { } p ? $"Copy expenses from {p.ToString("MMMM yyyy", Inv)}" : "";
             UpdateTotals();
         }, "load the month");
         OnPropertyChanged(nameof(MonthName));
@@ -77,10 +77,10 @@ public sealed partial class EndOfMonthViewModel(ShopContext ctx, ShellViewModel 
         SalesDetail = sales.SalesCount == 1 ? "1 sale" : $"{sales.SalesCount:N0} sales";
         ExpensesText = Money(expenses);
         ExpensesCardText = expenses == 0 ? Money(0) : "− " + Money(expenses);
-        ExpensesDetail = Expenses.Count == 0 ? "none added yet" : Expenses.Count == 1 ? "1 expense" : $"{Expenses.Count} expenses";
+        ExpensesDetail = Expenses.Count == 0 ? "none recorded" : Expenses.Count == 1 ? "1 expense" : $"{Expenses.Count} expenses";
         IsLoss = left < 0;
         LeftOverText = Money(Math.Abs(left));
-        LeftOverLabel = left < 0 ? "Short (expenses are more than sales)" : "Left over (sales − expenses)";
+        LeftOverLabel = left < 0 ? "Net loss" : "Net income";
     }
 
     [RelayCommand]
@@ -106,12 +106,12 @@ public sealed partial class EndOfMonthViewModel(ShopContext ctx, ShellViewModel 
     {
         if (NewName.Trim().Length == 0)
         {
-            Shell.ShowMessage("Please type what the expense is for (for example Rent).");
+            Shell.ShowMessage("Enter a description.");
             return;
         }
         if (!Ctx.Money.TryParse(NewAmount, out var amount) || amount <= 0)
         {
-            Shell.ShowMessage("Please type the amount (for example 8000 or 2500.50).");
+            Shell.ShowMessage("Enter a valid amount.");
             return;
         }
         if (!Try(() => Ctx.Expenses.AddExpense(_month, NewName, amount), "add the expense")) return;
@@ -126,7 +126,7 @@ public sealed partial class EndOfMonthViewModel(ShopContext ctx, ShellViewModel 
         var copied = 0;
         if (!Try(() => copied = Ctx.Expenses.CopyFromPreviousMonth(_month), "copy the expenses")) return;
         Load();
-        if (copied > 0) Shell.ShowToast("Copied. Change any amounts that are different this month.");
+        if (copied > 0) Shell.ShowToast("Expenses copied. Adjust amounts as needed.");
     }
 
     [RelayCommand]
@@ -145,13 +145,13 @@ public sealed partial class EndOfMonthViewModel(ShopContext ctx, ShellViewModel 
     {
         if (!Ctx.Money.TryParse(row.AmountText, out var amount) || amount <= 0)
         {
-            Shell.ShowMessage("Please type the amount (for example 8000 or 2500.50).");
+            Shell.ShowMessage("Enter a valid amount.");
             row.Revert();
             return;
         }
         if (row.Name.Trim().Length == 0)
         {
-            Shell.ShowMessage("Please type what the expense is for (for example Rent).");
+            Shell.ShowMessage("Enter a description.");
             row.Revert();
             return;
         }

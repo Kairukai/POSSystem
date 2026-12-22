@@ -95,8 +95,8 @@ public partial class MainWindow : Window
         if (_shell.Sell.HasOrder || _shell.Dialog is PayViewModel)
         {
             e.Cancel = true;
-            if (await _shell.Confirm("Close SnackPOS?", "There is an order that hasn't been paid yet. It will be lost.",
-                    "Close anyway", "Keep selling", danger: true))
+            if (await _shell.Confirm("Close SnackPOS?", "The open order has not been paid and will be discarded.",
+                    "Close", "Cancel", danger: true))
             {
                 _closeConfirmed = true;
                 Close();

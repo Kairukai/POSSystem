@@ -46,14 +46,14 @@ public static class ReportDocuments
             // Totals
             AddSection(doc, "Summary", narrow);
             AddKeyValues(doc, narrow,
-                ("Total sales", m.Format(s.NetMinor), true),
-                ("Number of sales", s.SalesCount.ToString(Inv), false),
+                ("Net sales", m.Format(s.NetMinor), true),
+                ("Transactions", s.SalesCount.ToString(Inv), false),
                 ("Items sold", s.ItemsSold.ToString(Inv), false),
-                ("Average sale", s.SalesCount == 0 ? "–" : m.Format(s.NetMinor / s.SalesCount), false),
-                ("Sales before discounts", m.Format(s.GrossMinor), false),
+                ("Average transaction", s.SalesCount == 0 ? "–" : m.Format(s.NetMinor / s.SalesCount), false),
+                ("Gross sales", m.Format(s.GrossMinor), false),
                 ("Senior/PWD discounts", s.DiscountMinor == 0 ? m.Format(0) : "−" + m.Format(s.DiscountMinor)
                     + (s.DiscountedSalesCount > 0 ? $"  ({s.DiscountedSalesCount})" : ""), false),
-                ("Cancelled sales", s.VoidedCount == 0 ? "None" : $"{s.VoidedCount}  ({m.Format(s.VoidedMinor)}, not counted)", false));
+                ("Voided sales", s.VoidedCount == 0 ? "None" : $"{s.VoidedCount}  ({m.Format(s.VoidedMinor)}, not counted)", false));
 
             AddSection(doc, "Payments", narrow);
             AddKeyValues(doc, narrow,
@@ -67,11 +67,11 @@ public static class ReportDocuments
                 var diff = count.DifferenceMinor;
                 AddSection(doc, "Cash drawer", narrow);
                 AddKeyValues(doc, narrow,
-                    ("Cash at start of day", m.Format(count.OpeningFloatMinor), false),
-                    ("Expected in drawer", m.Format(count.ExpectedMinor), false),
-                    ("Counted", m.Format(count.CountedMinor), false),
-                    ("Difference", diff == 0 ? "Exact" : diff < 0 ? m.Format(-diff) + " short" : m.Format(diff) + " over", true),
-                    ("Counted at", count.CreatedAt.ToLocalTime().ToString("h:mm tt", Inv), false));
+                    ("Opening float", m.Format(count.OpeningFloatMinor), false),
+                    ("Expected cash", m.Format(count.ExpectedMinor), false),
+                    ("Counted cash", m.Format(count.CountedMinor), false),
+                    ("Variance", diff == 0 ? "None" : diff < 0 ? m.Format(-diff) + " short" : m.Format(diff) + " over", true),
+                    ("Count time", count.CreatedAt.ToLocalTime().ToString("h:mm tt", Inv), false));
             }
 
             // Day by day (ranges)
@@ -80,7 +80,7 @@ public static class ReportDocuments
                 var days = ctx.Reports.GetDailyTotals(from, to);
                 if (days.Count > 0)
                 {
-                    AddSection(doc, "Day by day", narrow);
+                    AddSection(doc, "Daily totals", narrow);
                     AddTable(doc, narrow,
                         [("Day", 3, false), ("Sales", 1, true), ("Total", 2, true)],
                         days.Select(d => new[] { d.Date.ToString("ddd d MMM", Inv), d.SalesCount.ToString(Inv), m.Format(d.NetMinor) }),
@@ -109,7 +109,7 @@ public static class ReportDocuments
                     {
                         var time = x.CreatedAt.ToLocalTime().ToString("h:mm tt", Inv);
                         var pay = x.PaymentMethod == PaymentMethod.GCash ? "GCash" : "Cash";
-                        var total = x.Status == SaleStatus.Voided ? "Cancelled" : m.Format(x.TotalMinor);
+                        var total = x.Status == SaleStatus.Voided ? "Voided" : m.Format(x.TotalMinor);
                         return narrow
                             ? new[] { $"#{x.Id}  {time}", total }
                             : new[] { $"#{x.Id}", time, $"{x.ItemCount}", pay, total };
@@ -139,7 +139,7 @@ public static class ReportDocuments
     {
         var from = ExpenseService.MonthOf(month);
         var to = ExpenseService.EndOfMonth(month);
-        const string title = "End-of-month report";
+        const string title = "Month-end report";
         return new PrintableReport(title, width =>
         {
             var narrow = IsNarrow(width);
@@ -157,23 +157,23 @@ public static class ReportDocuments
             AddKeyValues(doc, narrow,
                 ("Sales", m.Format(s.NetMinor), false),
                 ("Expenses", expenseTotal == 0 ? m.Format(0) : "−" + m.Format(expenseTotal), false),
-                (left < 0 ? "Short (expenses more than sales)" : "Left over (sales − expenses)", m.Format(Math.Abs(left)), true));
+                (left < 0 ? "Net loss" : "Net income", m.Format(Math.Abs(left)), true));
 
             AddSection(doc, "Sales", narrow);
             AddKeyValues(doc, narrow,
-                ("Number of sales", s.SalesCount.ToString("N0", Inv), false),
+                ("Transactions", s.SalesCount.ToString("N0", Inv), false),
                 ("Items sold", s.ItemsSold.ToString("N0", Inv), false),
-                ("Average sale", s.SalesCount == 0 ? "–" : m.Format(s.NetMinor / s.SalesCount), false),
-                ("Days open (with sales)", days.Count.ToString(Inv), false),
-                ("Average per day open", days.Count == 0 ? "–" : m.Format(s.NetMinor / days.Count), false),
+                ("Average transaction", s.SalesCount == 0 ? "–" : m.Format(s.NetMinor / s.SalesCount), false),
+                ("Trading days", days.Count.ToString(Inv), false),
+                ("Average per trading day", days.Count == 0 ? "–" : m.Format(s.NetMinor / days.Count), false),
                 ("Senior/PWD discounts", s.DiscountMinor == 0 ? m.Format(0) : "−" + m.Format(s.DiscountMinor), false),
-                ("Cancelled sales", s.VoidedCount == 0 ? "None" : $"{s.VoidedCount}  ({m.Format(s.VoidedMinor)}, not counted)", false),
-                ("Paid in cash", m.Format(s.CashMinor), false),
-                ("Paid by GCash", m.Format(s.GCashMinor), false));
+                ("Voided sales", s.VoidedCount == 0 ? "None" : $"{s.VoidedCount}  ({m.Format(s.VoidedMinor)}, not counted)", false),
+                ("Cash payments", m.Format(s.CashMinor), false),
+                ("GCash payments", m.Format(s.GCashMinor), false));
 
             AddSection(doc, "Expenses", narrow);
             if (expenses.Count == 0)
-                AddParagraph(doc, "No expenses were entered for this month.", narrow, Grey);
+                AddParagraph(doc, "No expenses recorded.", narrow, Grey);
             else
                 AddTable(doc, narrow, [("Expense", 4, false), ("Amount", 2, true)],
                     expenses.Select(e => new[] { e.Name, m.Format(e.AmountMinor) }),
@@ -181,7 +181,7 @@ public static class ReportDocuments
 
             if (days.Count > 0)
             {
-                AddSection(doc, "Day by day", narrow);
+                AddSection(doc, "Daily totals", narrow);
                 AddTable(doc, narrow,
                     [("Day", 3, false), ("Sales", 1, true), ("Total", 2, true)],
                     days.Select(d => new[] { d.Date.ToString("ddd d MMM", Inv), d.SalesCount.ToString(Inv), m.Format(d.NetMinor) }),
@@ -209,34 +209,34 @@ public static class ReportDocuments
 
     public static PrintableReport StockList(ShopContext ctx, bool lowOnly)
     {
-        var title = lowOnly ? "Shopping list" : "Stock list";
+        var title = lowOnly ? "Reorder list" : "Inventory list";
         return new PrintableReport(title, width =>
         {
             var narrow = IsNarrow(width);
             var levels = ctx.Inventory.GetStockLevels(lowOnly);
             var doc = NewDocument(width);
-            AddHeader(doc, ctx, title, lowOnly ? "Items that are running low" : "Everything you buy and how much is left", narrow);
+            AddHeader(doc, ctx, title, lowOnly ? "Items at or below reorder level" : "Inventory on hand", narrow);
 
             if (levels.Count == 0)
             {
-                AddParagraph(doc, lowOnly ? "Nothing is running low." : "No stock items yet.", narrow, Grey);
+                AddParagraph(doc, lowOnly ? "No items below reorder level." : "No inventory items.", narrow, Grey);
             }
             else
             {
                 AddSection(doc, $"{levels.Count} {(levels.Count == 1 ? "item" : "items")}", narrow);
-                string Status(StockLevel l) => l.Quantity < 0 ? "Below zero" : l.IsLow ? "Low" : "OK";
+                string Status(StockLevel l) => l.Quantity < 0 ? "Negative" : l.IsLow ? "Low" : "OK";
                 if (narrow)
-                    AddTable(doc, narrow, [("Item", 3, false), ("Left", 2, true)],
+                    AddTable(doc, narrow, [("Item", 3, false), ("On hand", 2, true)],
                         levels.Select(l => new[] { (l.IsLow ? "☐ " : "") + l.Name, l.QuantityText }));
                 else
                     AddTable(doc, narrow,
-                        [("", 0.4, false), ("Item", 4, false), ("Left now", 2, true), ("Warn below", 2, true), ("Status", 1.5, false)],
+                        [("", 0.4, false), ("Item", 4, false), ("On hand", 2, true), ("Reorder level", 2, true), ("Status", 1.5, false)],
                         levels.Select(l => new[]
                         {
                             "☐", l.Name, l.QuantityText,
                             l.LowStockLevel > 0 ? StockUnits.FormatQuantity(l.LowStockLevel, l.Unit) : "–", Status(l),
                         }));
-                if (lowOnly) AddParagraph(doc, "Tick each box when you have bought it.", narrow, Grey);
+                if (lowOnly) AddParagraph(doc, "Items at or below reorder level.", narrow, Grey);
             }
             AddFooter(doc, narrow);
             return doc;

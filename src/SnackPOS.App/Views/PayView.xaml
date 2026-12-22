@@ -19,7 +19,7 @@
 
             <!-- ===== Left: total, method, change ===== -->
             <StackPanel>
-                <TextBlock Text="Total to pay" Style="{StaticResource MutedText}" FontSize="{StaticResource FontBase}"/>
+                <TextBlock Text="Amount due" Style="{StaticResource MutedText}" FontSize="{StaticResource FontBase}"/>
                 <TextBlock Text="{Binding TotalText}" FontSize="{StaticResource FontHuge}" FontWeight="Bold"/>
                 <TextBlock Text="{Binding ItemCountText}" Style="{StaticResource MutedText}"/>
 
@@ -30,7 +30,7 @@
 
                 <!-- Cash -->
                 <StackPanel Visibility="{Binding IsCash, Converter={StaticResource BoolToVisibility}}" Margin="0,10,0,0">
-                    <TextBlock Text="Cash received" Style="{StaticResource MutedText}" FontSize="{StaticResource FontBase}"/>
+                    <TextBlock Text="Amount tendered" Style="{StaticResource MutedText}" FontSize="{StaticResource FontBase}"/>
                     <TextBlock Text="{Binding TenderedText}" FontSize="{StaticResource FontTotal}" FontWeight="SemiBold"/>
 
                     <Border Background="{DynamicResource AccentSoft}" CornerRadius="{DynamicResource Radius}" Padding="20,12" Margin="0,16,0,0"
@@ -43,20 +43,20 @@
                     <Border Background="{DynamicResource WarnSoft}" CornerRadius="{DynamicResource Radius}" Padding="20,12" Margin="0,16,0,0"
                             Visibility="{Binding ShowStillNeeded, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel>
-                            <TextBlock Text="Still needed" FontSize="{StaticResource FontLarge}" Foreground="{DynamicResource Warn}" FontWeight="SemiBold"/>
+                            <TextBlock Text="Balance due" FontSize="{StaticResource FontLarge}" Foreground="{DynamicResource Warn}" FontWeight="SemiBold"/>
                             <TextBlock Text="{Binding StillNeededText}" FontSize="{StaticResource FontTotal}" FontWeight="Bold" Foreground="{DynamicResource Warn}"/>
                         </StackPanel>
                     </Border>
-                    <TextBlock Text="Tap the bills you were given, or type the amount." Foreground="{DynamicResource Muted}" Margin="0,16,0,0"
+                    <TextBlock Text="Select denominations or enter the amount." Foreground="{DynamicResource Muted}" Margin="0,16,0,0"
                                Visibility="{Binding HasTendered, Converter={StaticResource InverseBoolToVisibility}}"/>
                 </StackPanel>
 
                 <!-- GCash -->
                 <StackPanel Visibility="{Binding IsGCash, Converter={StaticResource BoolToVisibility}}" Margin="0,10,0,0">
                     <Border Background="{DynamicResource AccentSoft}" CornerRadius="{DynamicResource Radius}" Padding="20,14">
-                        <TextBlock Text="Check that the payment shows in your GCash app first." Foreground="{DynamicResource AccentDark}" FontWeight="SemiBold"/>
+                        <TextBlock Text="Confirm the payment was received in GCash before completing." Foreground="{DynamicResource AccentDark}" FontWeight="SemiBold"/>
                     </Border>
-                    <TextBlock Text="Reference number (you can leave this empty)" Style="{StaticResource Label}"/>
+                    <TextBlock Text="Reference no. (optional)" Style="{StaticResource Label}"/>
                     <TextBox Text="{Binding Reference, UpdateSourceTrigger=PropertyChanged}" MaxLength="40"/>
                 </StackPanel>
             </StackPanel>
@@ -109,7 +109,7 @@
                 <ColumnDefinition Width="Auto"/>
             </Grid.ColumnDefinitions>
             <Button Content="Back" Style="{StaticResource QuietButton}" Height="76" Command="{Binding CancelCommand}"/>
-            <Button Grid.Column="2" Content="Done – save sale" Style="{StaticResource PrimaryButton}" Height="76" MinWidth="320"
+            <Button Grid.Column="2" Content="Complete sale" Style="{StaticResource PrimaryButton}" Height="76" MinWidth="320"
                     FontSize="{StaticResource FontLarge}" Command="{Binding FinishCommand}"/>
         </Grid>
     </Grid>

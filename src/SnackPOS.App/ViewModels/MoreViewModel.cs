@@ -23,7 +23,7 @@ public sealed partial class MoreViewModel(ShopContext ctx, ShellViewModel shell)
         {
             var today = Ctx.Reports.GetSummary(Ctx.Today);
             TodayText = today.SalesCount == 0
-                ? "No sales yet today."
+                ? "No sales today."
                 : $"Today: {Money(today.NetMinor)} from {today.SalesCount} {(today.SalesCount == 1 ? "sale" : "sales")}.";
             TodayTotal = Money(today.NetMinor);
             TodaySalesCount = today.SalesCount == 1 ? "1 sale" : $"{today.SalesCount} sales";

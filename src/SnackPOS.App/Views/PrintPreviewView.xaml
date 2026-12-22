@@ -18,7 +18,7 @@
                     </StackPanel>
                 </Button>
                 <TextBlock VerticalAlignment="Center" Style="{StaticResource MutedText}" Margin="0,0,24,0"
-                           Text="This is how it will look on paper. Tap Print, choose your printer, then OK. To save it as a file instead, choose “Microsoft Print to PDF”."/>
+                           Text="Print preview. Select Print and choose a printer, or “Microsoft Print to PDF” to save a PDF file."/>
             </DockPanel>
         </Border>
         <!-- The "paper" -->

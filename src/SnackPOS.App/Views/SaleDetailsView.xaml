@@ -32,7 +32,7 @@
             </DockPanel>
             <TextBlock Text="{Binding PaymentText}" Foreground="{DynamicResource Muted}"/>
             <DockPanel Margin="0,24,0,0">
-                <Button Content="Cancel this sale" Style="{StaticResource DangerButton}" Command="{Binding VoidCommand}"
+                <Button Content="Void sale" Style="{StaticResource DangerButton}" Command="{Binding VoidCommand}"
                         Visibility="{Binding CanVoid, Converter={StaticResource BoolToVisibility}}"/>
                 <Button Content="Close" Style="{StaticResource PrimaryButton}" MinWidth="160" HorizontalAlignment="Right" Command="{Binding CancelCommand}"/>
             </DockPanel>
