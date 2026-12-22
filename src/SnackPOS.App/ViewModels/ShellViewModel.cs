@@ -123,11 +123,11 @@ public sealed partial class ShellViewModel : ObservableObject
     {
         if (_sell is { HasOrder: true })
         {
-            ShowMessage("There is an unfinished order on the selling screen. Please finish or clear it first.");
+            ShowMessage("Complete or clear the open order first.");
             return;
         }
-        if (!await Confirm("Install the new version?",
-                "SnackPOS will close for a moment and open again by itself. Your data is backed up first.",
+        if (!await Confirm("Install update?",
+                "SnackPOS will back up the data, restart and open on the new version.",
                 "Install and restart", "Later"))
             return;
         try
@@ -137,7 +137,7 @@ public sealed partial class ShellViewModel : ObservableObject
         catch (Exception ex)
         {
             _ctx.Log.Error("Applying update failed", ex);
-            ShowMessage("Couldn't install the update. SnackPOS will keep working on this version.");
+            ShowMessage("The update could not be installed. The current version remains in use.");
         }
     }
 }

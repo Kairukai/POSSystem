@@ -7,7 +7,7 @@
              xmlns:views="clr-namespace:SnackPOS.App.Views"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:EndOfMonthViewModel}">
     <DockPanel>
-        <views:PageHeader DockPanel.Dock="Top" Title="End of month"/>
+        <views:PageHeader DockPanel.Dock="Top" Title="Month-end"/>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <StackPanel Margin="40,20,40,32">
                 <!-- Month switcher + print -->
@@ -86,8 +86,8 @@
                     <!-- Expenses list -->
                     <Border Style="{StaticResource Card}" Padding="24,20" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="Expenses this month" Style="{StaticResource Heading}"/>
-                            <TextBlock Text="Rent, bills and other costs. Tap a name or amount to change it." Style="{StaticResource MutedText}" Margin="0,4,0,8"/>
+                            <TextBlock Text="Operating expenses" Style="{StaticResource Heading}"/>
+                            <TextBlock Text="Edit descriptions and amounts directly in the list." Style="{StaticResource MutedText}" Margin="0,4,0,8"/>
 
                             <ItemsControl ItemsSource="{Binding Expenses}" Visibility="{Binding HasExpenses, Converter={StaticResource BoolToVisibility}}">
                                 <ItemsControl.ItemTemplate>
@@ -114,7 +114,7 @@
 
                             <!-- Empty -->
                             <StackPanel Visibility="{Binding HasExpenses, Converter={StaticResource InverseBoolToVisibility}}" Margin="0,8,0,0">
-                                <TextBlock Text="No expenses yet for this month. Add them on the right." Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
+                                <TextBlock Text="No expenses recorded for this month." Foreground="{DynamicResource Muted}" TextWrapping="Wrap"/>
                                 <Button Style="{StaticResource QuietButton}" HorizontalAlignment="Left" Margin="0,14,0,0"
                                         Command="{Binding CopyCommand}" Visibility="{Binding CanCopy, Converter={StaticResource BoolToVisibility}}"
                                         AutomationProperties.Name="Copy expenses">
@@ -135,7 +135,7 @@
                     <!-- Add an expense -->
                     <Border Grid.Column="2" Style="{StaticResource Card}" Padding="24,20" VerticalAlignment="Top">
                         <StackPanel>
-                            <TextBlock Text="Add an expense" Style="{StaticResource Heading}"/>
+                            <TextBlock Text="Record expense" Style="{StaticResource Heading}"/>
                             <ItemsControl ItemsSource="{Binding QuickNames}" Margin="0,12,0,0">
                                 <ItemsControl.ItemsPanel>
                                     <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
@@ -148,9 +148,9 @@
                                     </DataTemplate>
                                 </ItemsControl.ItemTemplate>
                             </ItemsControl>
-                            <TextBlock Text="What is it for?" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Description" Style="{StaticResource Label}"/>
                             <TextBox Text="{Binding NewName, UpdateSourceTrigger=PropertyChanged}" MaxLength="60"/>
-                            <TextBlock Text="How much?" Style="{StaticResource Label}"/>
+                            <TextBlock Text="Amount" Style="{StaticResource Label}"/>
                             <StackPanel Orientation="Horizontal">
                                 <TextBlock Text="{Binding CurrencySymbol}" FontSize="{StaticResource FontLarge}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                                 <TextBox Text="{Binding NewAmount, UpdateSourceTrigger=PropertyChanged}" Width="220"/>

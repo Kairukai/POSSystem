@@ -30,34 +30,34 @@
                 <Border Background="{DynamicResource AccentSoft}" CornerRadius="{DynamicResource RadiusSmall}" Padding="16,12" Margin="0,16,0,0"
                         Visibility="{Binding IsSoldAsIs, Converter={StaticResource BoolToVisibility}}">
                     <TextBlock Foreground="{DynamicResource AccentDark}"
-                               Text="This is a menu item sold as-is. Its price is changed in Menu. Changing the name here changes it on the menu too."/>
+                               Text="Resale item: the price is managed in Menu. Renaming it here also renames the menu item."/>
                 </Border>
 
                 <TextBlock Text="Name" Style="{StaticResource Label}"/>
                 <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" infra:FocusOnLoad.Enabled="True"/>
 
                 <StackPanel Visibility="{Binding CanChooseUnit, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="How do you measure it?" Style="{StaticResource Label}"/>
+                    <TextBlock Text="Unit of measure" Style="{StaticResource Label}"/>
                     <StackPanel Orientation="Horizontal">
                         <Button Style="{StaticResource PillButton}" Content="Grams" Tag="{Binding IsGrams}" Command="{Binding GramsCommand}"/>
                         <Button Style="{StaticResource PillButton}" Content="ml" Tag="{Binding IsMl}" Command="{Binding MlCommand}"/>
                         <Button Style="{StaticResource PillButton}" Content="Pieces" Tag="{Binding IsPieces}" Command="{Binding PiecesCommand}"/>
                     </StackPanel>
-                    <TextBlock Text="Grams for coffee, sugar, powder. ml for milk, syrup, water. Pieces for cups, straws, eggs." Style="{StaticResource MutedText}"/>
+                    <TextBlock Text="Grams: coffee, sugar, powders · ml: milk, syrups · Pieces: cups, straws, eggs" Style="{StaticResource MutedText}"/>
                 </StackPanel>
 
-                <TextBlock Text="Do you buy it in packs (box, bag, bottle)?" Style="{StaticResource Label}"/>
+                <TextBlock Text="Purchased in packs" Style="{StaticResource Label}"/>
                 <StackPanel Orientation="Horizontal">
                     <Button Style="{StaticResource PillButton}" Content="No" Tag="{Binding BuyInPacks, Converter={StaticResource Not}}" Command="{Binding NoPacksCommand}"/>
                     <Button Style="{StaticResource PillButton}" Content="Yes" Tag="{Binding BuyInPacks}" Command="{Binding PacksCommand}"/>
                 </StackPanel>
                 <StackPanel Orientation="Horizontal" Visibility="{Binding BuyInPacks, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
-                        <TextBlock Text="What is the pack called?" Style="{StaticResource Label}" Margin="0,4,0,6"/>
+                        <TextBlock Text="Pack unit (e.g. box, bag)" Style="{StaticResource Label}" Margin="0,4,0,6"/>
                         <TextBox Text="{Binding PackName, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="20"/>
                     </StackPanel>
                     <StackPanel Margin="24,0,0,0">
-                        <TextBlock Text="How much is in one?" Style="{StaticResource Label}" Margin="0,4,0,6"/>
+                        <TextBlock Text="Quantity per pack" Style="{StaticResource Label}" Margin="0,4,0,6"/>
                         <StackPanel Orientation="Horizontal">
                             <TextBox Text="{Binding PackSizeText, UpdateSourceTrigger=PropertyChanged}" Width="160"/>
                             <TextBlock Text="{Binding UnitText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
@@ -65,14 +65,14 @@
                     </StackPanel>
                 </StackPanel>
 
-                <TextBlock Text="Warn me when it gets down to" Style="{StaticResource Label}"/>
+                <TextBlock Text="Reorder level" Style="{StaticResource Label}"/>
                 <StackPanel Orientation="Horizontal">
                     <TextBox Text="{Binding LowStockText, UpdateSourceTrigger=PropertyChanged}" Width="160"/>
                     <TextBlock Text="{Binding UnitText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
                 </StackPanel>
 
                 <StackPanel Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}">
-                    <TextBlock Text="How much do you have now? (you can leave this empty)" Style="{StaticResource Label}"/>
+                    <TextBlock Text="Opening stock (optional)" Style="{StaticResource Label}"/>
                     <StackPanel Orientation="Horizontal">
                         <TextBox Text="{Binding StartingText, UpdateSourceTrigger=PropertyChanged}" Width="160"/>
                         <TextBlock Text="{Binding UnitText}" VerticalAlignment="Center" Margin="10,0,0,0"/>

@@ -51,10 +51,10 @@ public sealed partial class MenuAdminViewModel(ShopContext ctx, ShellViewModel s
 
     private static string Describe(MenuItem i, Dictionary<long, StockItem> stock)
     {
-        if (i.IsSoldAsIs) return "Sold as-is";
+        if (i.IsSoldAsIs) return "Resale item";
         var ingredients = i.Sizes.SelectMany(s => s.Recipe).Select(r => r.StockItemId).Distinct()
             .Select(id => stock.TryGetValue(id, out var s) ? s.Name : "?").ToList();
-        return ingredients.Count == 0 ? "No ingredients (stock not tracked)" : "Uses " + string.Join(", ", ingredients);
+        return ingredients.Count == 0 ? "No recipe (inventory not tracked)" : "Recipe: " + string.Join(", ", ingredients);
     }
 
     [RelayCommand]
@@ -128,7 +128,7 @@ public sealed partial class CategoriesViewModel(ShopContext ctx, ShellViewModel 
     [RelayCommand]
     private async Task Add()
     {
-        var name = await Shell.AskText("New category", "Name (for example Drinks, Snacks)", ok: "Add");
+        var name = await Shell.AskText("New category", "Category name", ok: "Add");
         if (name is null) return;
         if (Try(() => Ctx.Catalog.AddCategory(name), "add the category")) Load();
     }
@@ -262,7 +262,7 @@ public sealed partial class MenuItemEditorViewModel : PageViewModel
         catch (Exception ex)
         {
             Ctx.Log.Error($"Could not read picture {dialog.FileName}", ex);
-            Shell.ShowMessage("Couldn't open that picture. Please choose a photo (for example a JPG or PNG file).");
+            Shell.ShowMessage("The file could not be opened as an image. Choose a JPG or PNG file.");
         }
     }
 
@@ -368,7 +368,7 @@ public sealed partial class MenuItemEditorViewModel : PageViewModel
         if (IsNew && IsAsIs && StartingStockText.Trim().Length > 0 &&
             (!long.TryParse(StartingStockText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out startingStock)))
         {
-            Shell.ShowMessage("“How many do you have now?” must be a whole number.");
+            Shell.ShowMessage("Opening stock must be a whole number.");
             return;
         }
 
@@ -405,7 +405,7 @@ public sealed partial class MenuItemEditorViewModel : PageViewModel
             var label = HasSizes && s.Name.Trim().Length > 0 ? $" for {s.Name.Trim()}" : "";
             if (!Ctx.Money.TryParse(s.PriceText, out var price))
             {
-                error = $"Please type a price{label} (for example 45 or 45.50).";
+                error = $"Enter a valid price{label}.";
                 return false;
             }
             var recipe = new List<RecipeLine>();
@@ -416,12 +416,12 @@ public sealed partial class MenuItemEditorViewModel : PageViewModel
                     if (ing.Stock is null && ing.AmountText.Trim().Length == 0) continue; // empty row
                     if (ing.Stock is null)
                     {
-                        error = $"Please pick the ingredient{label}, or remove the empty row.";
+                        error = $"Select an inventory item{label}, or remove the empty row.";
                         return false;
                     }
                     if (!long.TryParse(ing.AmountText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var qty) || qty <= 0)
                     {
-                        error = $"How much {ing.Stock.Name}{label}? Please type a whole number of {ing.Stock.Unit.DisplayName()}.";
+                        error = $"Enter the quantity of {ing.Stock.Name}{label} in whole {ing.Stock.Unit.DisplayName()}.";
                         return false;
                     }
                     recipe.Add(new RecipeLine(ing.Stock.Id, qty));
@@ -446,7 +446,7 @@ public sealed partial class MenuItemEditorViewModel : PageViewModel
     {
         if (_existing is null) return;
         if (!await Shell.Confirm($"Remove “{_existing.Name}” from the menu?",
-                "Its past sales stay in the reports. You can put it back later (Menu → Show removed items).",
+                "Sales history is kept. It can be restored under Menu → Show removed items.",
                 "Remove from menu", danger: true))
             return;
         if (Try(() => Ctx.Catalog.ArchiveMenuItem(_existing.Id), "remove the item"))

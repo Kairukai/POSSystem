@@ -7,7 +7,7 @@
              xmlns:views="clr-namespace:SnackPOS.App.Views"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SalesHistoryViewModel}">
     <DockPanel>
-        <views:PageHeader DockPanel.Dock="Top" Title="Sales"/>
+        <views:PageHeader DockPanel.Dock="Top" Title="Transactions"/>
         <Border DockPanel.Dock="Top" Padding="40,20,40,0">
             <StackPanel>
                 <StackPanel Orientation="Horizontal">
@@ -18,7 +18,7 @@
                 </StackPanel>
                 <TextBlock Text="{Binding SummaryText}" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold" Margin="0,16,0,0"/>
                 <TextBlock Text="{Binding PaymentsText}" Foreground="{DynamicResource Muted}"/>
-                <TextBlock Text="Tap a sale to see it or cancel it." Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
+                <TextBlock Text="Select a transaction to view or void it." Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
             </StackPanel>
         </Border>
         <ScrollViewer VerticalScrollBarVisibility="Auto">
@@ -41,7 +41,7 @@
                                 </StackPanel>
                                 <StackPanel Grid.Column="1" Margin="0,0,16,0">
                                     <TextBlock Text="{Binding ItemsText}" FontWeight="Normal" TextTrimming="CharacterEllipsis" MaxHeight="56"/>
-                                    <TextBlock Text="CANCELLED" Foreground="{DynamicResource Danger}" FontWeight="Bold" FontSize="{StaticResource FontSmall}"
+                                    <TextBlock Text="VOIDED" Foreground="{DynamicResource Danger}" FontWeight="Bold" FontSize="{StaticResource FontSmall}"
                                                Visibility="{Binding IsVoided, Converter={StaticResource BoolToVisibility}}"/>
                                     <TextBlock Text="Senior/PWD discount" Style="{StaticResource MutedText}"
                                                Visibility="{Binding HasDiscount, Converter={StaticResource BoolToVisibility}}"/>

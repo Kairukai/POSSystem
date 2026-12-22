@@ -12,24 +12,24 @@
         <ScrollViewer VerticalScrollBarVisibility="Auto">
             <Border Style="{StaticResource Card}" Margin="40,24" Padding="32" Width="760" HorizontalAlignment="Left" VerticalAlignment="Top">
                 <StackPanel>
-                    <TextBlock Text="Check the cash drawer at the end of the day." Foreground="{DynamicResource Muted}"/>
+                    <TextBlock Text="End-of-day cash drawer reconciliation." Foreground="{DynamicResource Muted}"/>
 
-                    <TextBlock Text="1. Cash in the drawer this morning (change money)" Style="{StaticResource Label}" Margin="0,20,0,6"/>
+                    <TextBlock Text="Opening float" Style="{StaticResource Label}" Margin="0,20,0,6"/>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding CurrencySymbol}" FontSize="{StaticResource FontLarge}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox Text="{Binding OpeningText, UpdateSourceTrigger=PropertyChanged}" Width="220"/>
                     </StackPanel>
 
                     <DockPanel Margin="0,20,0,0">
-                        <TextBlock Text="2. Cash sales today (SnackPOS knows this)" FontWeight="SemiBold"/>
+                        <TextBlock Text="Cash sales" FontWeight="SemiBold"/>
                         <TextBlock Text="{Binding CashSalesText}" HorizontalAlignment="Right" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
                     </DockPanel>
                     <DockPanel Margin="0,8,0,0">
-                        <TextBlock Text="So the drawer should have" Foreground="{DynamicResource Muted}"/>
+                        <TextBlock Text="Expected cash in drawer" Foreground="{DynamicResource Muted}"/>
                         <TextBlock Text="{Binding ExpectedText}" HorizontalAlignment="Right" FontSize="{StaticResource FontLarge}" FontWeight="Bold"/>
                     </DockPanel>
 
-                    <TextBlock Text="3. Count the cash in the drawer now" Style="{StaticResource Label}" Margin="0,20,0,6"/>
+                    <TextBlock Text="Counted cash" Style="{StaticResource Label}" Margin="0,20,0,6"/>
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="{Binding CurrencySymbol}" FontSize="{StaticResource FontLarge}" VerticalAlignment="Center" Margin="0,0,8,0"/>
                         <TextBox Text="{Binding CountedText, UpdateSourceTrigger=PropertyChanged}" Width="220" infra:FocusOnLoad.Enabled="True"/>
@@ -51,7 +51,7 @@
                     </Border>
 
                     <StackPanel Orientation="Horizontal" Margin="0,24,0,0">
-                        <Button Content="Save the count" Style="{StaticResource PrimaryButton}" MinWidth="240" Command="{Binding SaveCommand}"/>
+                        <Button Content="Save count" Style="{StaticResource PrimaryButton}" MinWidth="240" Command="{Binding SaveCommand}"/>
                         <Button Margin="12,0,0,0" Command="{Binding PrintCommand}" AutomationProperties.Name="Print end-of-day report">
                     <StackPanel Orientation="Horizontal">
                         <TextBlock Text="&#xE749;" FontFamily="{StaticResource IconFont}" FontSize="19" VerticalAlignment="Center" Margin="0,0,10,0"/>
@@ -61,7 +61,7 @@
                     </StackPanel>
                     <TextBlock Text="{Binding LastCountText}" Style="{StaticResource MutedText}" Margin="0,16,0,0"
                                Visibility="{Binding HasLastCount, Converter={StaticResource BoolToVisibility}}"/>
-                    <TextBlock Text="GCash payments are not in the drawer, so they are not counted here." Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
+                    <TextBlock Text="GCash sales are excluded from the drawer count." Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
                 </StackPanel>
             </Border>
         </ScrollViewer>

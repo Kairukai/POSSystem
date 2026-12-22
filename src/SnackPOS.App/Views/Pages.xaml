@@ -28,15 +28,15 @@
             <Border Style="{StaticResource Card}" Width="640" Padding="40" HorizontalAlignment="Center" VerticalAlignment="Center">
                 <StackPanel>
                     <TextBlock Text="Welcome to SnackPOS" Style="{StaticResource Title}"/>
-                    <TextBlock Text="Two quick things before you start." Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
+                    <TextBlock Text="Initial setup" Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
 
-                    <TextBlock Text="What is your shop called?" Style="{StaticResource Label}" Margin="0,24,0,6"/>
+                    <TextBlock Text="Business name" Style="{StaticResource Label}" Margin="0,24,0,6"/>
                     <TextBox Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" infra:FocusOnLoad.Enabled="True"/>
 
-                    <TextBlock Text="Choose a PIN (4 to 8 numbers)" Style="{StaticResource Label}" Margin="0,20,0,2"/>
-                    <TextBlock Text="The PIN protects prices, stock and reports. Write it down somewhere safe." Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                    <TextBlock Text="Manager PIN (4–8 digits)" Style="{StaticResource Label}" Margin="0,20,0,2"/>
+                    <TextBlock Text="Required for menu, inventory, reports and settings." Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
                     <TextBox Text="{Binding Pin, UpdateSourceTrigger=PropertyChanged}" MaxLength="8"/>
-                    <TextBlock Text="Type the same PIN again" Style="{StaticResource Label}"/>
+                    <TextBlock Text="Confirm PIN" Style="{StaticResource Label}"/>
                     <TextBox Text="{Binding PinAgain, UpdateSourceTrigger=PropertyChanged}" MaxLength="8"/>
 
                     <Border Background="{DynamicResource DangerSoft}" CornerRadius="{DynamicResource RadiusSmall}" Padding="14,10" Margin="0,16,0,0"
@@ -44,7 +44,7 @@
                         <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}"/>
                     </Border>
 
-                    <Button Content="Start selling" Style="{StaticResource PrimaryButton}" Height="72" Margin="0,28,0,0"
+                    <Button Content="Complete setup" Style="{StaticResource PrimaryButton}" Height="72" Margin="0,28,0,0"
                             FontSize="{StaticResource FontLarge}" Command="{Binding StartCommand}" IsDefault="True"/>
                 </StackPanel>
             </Border>
@@ -78,16 +78,16 @@
                         </UniformGrid.Resources>
                         <Border>
                             <StackPanel>
-                                <TextBlock Text="Sales today" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="Net sales" Style="{StaticResource MutedText}"/>
                                 <TextBlock Text="{Binding TodayTotal}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Margin="0,4,0,0"/>
                                 <TextBlock Text="{Binding TodaySalesCount}" Style="{StaticResource MutedText}"/>
                             </StackPanel>
                         </Border>
                         <Border>
                             <StackPanel>
-                                <TextBlock Text="Average sale" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="Average transaction" Style="{StaticResource MutedText}"/>
                                 <TextBlock Text="{Binding TodayAverage}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Margin="0,4,0,0"/>
-                                <TextBlock Text="per customer" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="per sale" Style="{StaticResource MutedText}"/>
                             </StackPanel>
                         </Border>
                         <Border>
@@ -101,13 +101,13 @@
                             <StackPanel>
                                 <TextBlock Text="GCash" Style="{StaticResource MutedText}"/>
                                 <TextBlock Text="{Binding TodayGCash}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Margin="0,4,0,0"/>
-                                <TextBlock Text="paid by phone" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="e-wallet payments" Style="{StaticResource MutedText}"/>
                             </StackPanel>
                         </Border>
                     </UniformGrid>
 
                     <!-- Sections -->
-                    <TextBlock Text="Manage" Style="{StaticResource Heading}" Margin="0,32,0,14"/>
+                    <TextBlock Text="Management" Style="{StaticResource Heading}" Margin="0,32,0,14"/>
                     <UniformGrid Columns="3" Margin="0,0,-16,0">
                         <UniformGrid.Resources>
                             <Style TargetType="Button" BasedOn="{StaticResource TileButton}">
@@ -136,7 +136,7 @@
                                 <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE8FD;" Style="{StaticResource NavGlyph}"/></Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Menu" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="What you sell, prices, sizes" Style="{StaticResource MutedText}"/>
+                                    <TextBlock Text="Items, prices, sizes, recipes" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>
@@ -144,8 +144,8 @@
                             <DockPanel VerticalAlignment="Center">
                                 <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE7B8;" Style="{StaticResource NavGlyph}"/></Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Stock" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="What you buy, restock, count" Style="{StaticResource MutedText}"/>
+                                    <TextBlock Text="Inventory" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Stock on hand, receiving, counts" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>
@@ -153,8 +153,8 @@
                             <DockPanel VerticalAlignment="Center">
                                 <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE8C7;" Style="{StaticResource NavGlyph}"/></Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="Sales" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Every sale, cancel a sale" Style="{StaticResource MutedText}"/>
+                                    <TextBlock Text="Transactions" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Sales history and voids" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>
@@ -163,7 +163,7 @@
                                 <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE9D2;" Style="{StaticResource NavGlyph}"/></Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Reports" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Totals, best sellers, print" Style="{StaticResource MutedText}"/>
+                                    <TextBlock Text="Sales summary, best sellers" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>
@@ -172,7 +172,7 @@
                                 <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE8EF;" Style="{StaticResource NavGlyph}"/></Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Cash count" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="End of day: check the drawer" Style="{StaticResource MutedText}"/>
+                                    <TextBlock Text="End-of-day drawer reconciliation" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>
@@ -180,8 +180,8 @@
                             <DockPanel VerticalAlignment="Center">
                                 <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE787;" Style="{StaticResource NavGlyph}"/></Border>
                                 <StackPanel VerticalAlignment="Center">
-                                    <TextBlock Text="End of month" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Sales, rent and bills, what's left" Style="{StaticResource MutedText}"/>
+                                    <TextBlock Text="Month-end" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Sales, expenses, net income" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>
@@ -190,7 +190,7 @@
                                 <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE713;" Style="{StaticResource NavGlyph}"/></Border>
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Settings" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
-                                    <TextBlock Text="Look, shop name, PIN, backups" Style="{StaticResource MutedText}"/>
+                                    <TextBlock Text="Appearance, PIN, backups" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>

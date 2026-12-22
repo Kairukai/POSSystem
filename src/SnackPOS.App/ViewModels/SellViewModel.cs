@@ -196,7 +196,7 @@ public sealed partial class SellViewModel : PageViewModel
     private async Task StartOver()
     {
         if (_order.IsEmpty) return;
-        if (!await Shell.Confirm("Clear this order?", "All items in the current order will be removed.", "Clear order", "Keep it"))
+        if (!await Shell.Confirm("Clear order?", "All items will be removed from the current order.", "Clear order", "Cancel"))
             return;
         _order.Clear();
         RefreshOrder();
@@ -210,8 +210,8 @@ public sealed partial class SellViewModel : PageViewModel
         if (await Shell.ShowDialog(pay) is not Sale sale) return;
 
         Shell.ShowToast(sale.PaymentMethod == PaymentMethod.Cash && sale.ChangeMinor > 0
-            ? $"Sale saved. Change: {Money(sale.ChangeMinor)}"
-            : "Sale saved. Stock updated.");
+            ? $"Sale completed. Change: {Money(sale.ChangeMinor)}"
+            : "Sale completed.");
         _order = new Order(Ctx.Settings.DiscountPercent);
         LoadMenu(); // stock badges changed
         RefreshOrder();

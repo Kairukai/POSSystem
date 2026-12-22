@@ -119,13 +119,13 @@ public sealed class ExpenseService(Database db, TimeProvider clock)
     private static string CleanName(string name)
     {
         var clean = (name ?? "").Trim();
-        if (clean.Length == 0) throw new UserFacingException("Please type what the expense is for (for example Rent).");
-        if (clean.Length > MaxNameLength) throw new UserFacingException($"Please keep the name under {MaxNameLength} letters.");
+        if (clean.Length == 0) throw new UserFacingException("Enter a description.");
+        if (clean.Length > MaxNameLength) throw new UserFacingException($"Description must be {MaxNameLength} characters or fewer.");
         return clean;
     }
 
     private static void CheckAmount(long amountMinor)
     {
-        if (amountMinor <= 0) throw new UserFacingException("Please type an amount bigger than zero.");
+        if (amountMinor <= 0) throw new UserFacingException("Amount must be greater than zero.");
     }
 }

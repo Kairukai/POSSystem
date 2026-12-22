@@ -98,7 +98,7 @@
                     <Border Grid.Column="2" Style="{StaticResource Card}" VerticalAlignment="Top"
                             Visibility="{Binding ShowDays, Converter={StaticResource BoolToVisibility}}">
                         <StackPanel>
-                            <TextBlock Text="Day by day" Style="{StaticResource Heading}" Margin="0,0,0,12"/>
+                            <TextBlock Text="Daily totals" Style="{StaticResource Heading}" Margin="0,0,0,12"/>
                             <ItemsControl ItemsSource="{Binding Days}">
                                 <ItemsControl.ItemTemplate>
                                     <DataTemplate DataType="vm:DayRow">

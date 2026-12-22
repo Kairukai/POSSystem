@@ -45,7 +45,7 @@ public sealed partial class PinDialogViewModel(Func<string, bool> verify) : Dial
         }
         _pin = "";
         Dots = "";
-        Error = "That PIN is not right. Please try again.";
+        Error = "Incorrect PIN.";
     }
 
     /// <summary>Lets the physical keyboard type digits too.</summary>

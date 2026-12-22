@@ -90,7 +90,7 @@ public sealed class InventoryService(Database db, TimeProvider clock)
     /// <summary>Adds bought stock. <paramref name="quantity"/> is in base units (use PacksToQuantity for packs).</summary>
     public void Restock(long stockItemId, long quantity, string? note = null)
     {
-        if (quantity <= 0) throw new UserFacingException("Please type how much you bought.");
+        if (quantity <= 0) throw new UserFacingException("Enter the quantity received.");
         AddMovement(stockItemId, quantity, MovementKind.Restock, note);
     }
 
@@ -100,8 +100,8 @@ public sealed class InventoryService(Database db, TimeProvider clock)
         using (var conn = db.Open())
         {
             var packSize = conn.ExecuteScalar<long?>("SELECT pack_size FROM stock_items WHERE id = @stockItemId", new { stockItemId });
-            if (packSize is null) throw new UserFacingException("This item has no pack size. Please type the amount instead.");
-            if (packs <= 0) throw new UserFacingException("Please type how many you bought.");
+            if (packSize is null) throw new UserFacingException("This item has no pack size. Enter the quantity in units.");
+            if (packs <= 0) throw new UserFacingException("Enter the number of packs received.");
             Restock(stockItemId, checked(packs * packSize.Value), note);
         }
     }
@@ -112,7 +112,7 @@ public sealed class InventoryService(Database db, TimeProvider clock)
     /// </summary>
     public long RecordCount(long stockItemId, long actualQuantity, string? note = null)
     {
-        if (actualQuantity < 0) throw new UserFacingException("The amount on the shelf can't be below zero.");
+        if (actualQuantity < 0) throw new UserFacingException("The counted quantity cannot be negative.");
         return db.InTransaction((conn, tx) =>
         {
             EnsureActive(conn, tx, stockItemId);
@@ -128,7 +128,7 @@ public sealed class InventoryService(Database db, TimeProvider clock)
     /// <summary>A manual change with a reason, e.g. -200 ml "spilled", -3 pcs "expired".</summary>
     public void Adjust(long stockItemId, long delta, string? note = null)
     {
-        if (delta == 0) throw new UserFacingException("Please type an amount.");
+        if (delta == 0) throw new UserFacingException("Enter a quantity.");
         AddMovement(stockItemId, delta, MovementKind.Adjustment, note);
     }
 

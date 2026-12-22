@@ -307,7 +307,7 @@ public sealed class CatalogService(Database db, TimeProvider clock)
                            ?? throw new UserFacingException("That menu item no longer exists.");
             if (existing.IsSoldAsIs != input.SoldAsIs)
                 throw new UserFacingException(
-                    "An item can't be switched between “sold as-is” and “made from ingredients”. Add a new item instead.");
+                    "The item type (resale or prepared) cannot be changed. Create a new item instead.");
             EnsureUniqueName(conn, tx, "menu_items", name, id, "There is already a menu item called “{0}”.");
             EnsureCategory(conn, tx, input.CategoryId);
 
@@ -376,7 +376,7 @@ public sealed class CatalogService(Database db, TimeProvider clock)
         var sizes = input.Sizes
             .Select(s => s with { Name = (s.Name ?? "").Trim() })
             .ToList();
-        if (sizes.Count == 0) throw new UserFacingException("Please type a price.");
+        if (sizes.Count == 0) throw new UserFacingException("Enter a price.");
         if (input.SoldAsIs && sizes.Count > 1) throw new UserFacingException("Items sold as-is can only have one price.");
         if (sizes.Count > 1)
         {
@@ -473,7 +473,7 @@ public sealed class CatalogService(Database db, TimeProvider clock)
     {
         var trimmed = (name ?? "").Trim();
         if (trimmed.Length == 0) throw new UserFacingException("Please type a name.");
-        if (trimmed.Length > 60) throw new UserFacingException("That name is too long. Please keep it under 60 letters.");
+        if (trimmed.Length > 60) throw new UserFacingException("Name must be 60 characters or fewer.");
         return trimmed;
     }
 

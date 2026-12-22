@@ -160,9 +160,9 @@
                 <Border Grid.Row="1" Style="{StaticResource Card}" VerticalAlignment="Top" Padding="32"
                         Visibility="{Binding IsMenuEmpty, Converter={StaticResource BoolToVisibility}}">
                     <StackPanel>
-                        <TextBlock Text="Your menu is empty" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="No menu items" Style="{StaticResource Heading}"/>
                         <TextBlock Margin="0,10,0,0" Foreground="{DynamicResource Muted}"
-                                   Text="Tap “More” at the top right, then “Menu” to add what you sell."/>
+                                   Text="Add items under More → Menu."/>
                     </StackPanel>
                 </Border>
             </Grid>
@@ -252,8 +252,8 @@
                                 Visibility="{Binding IsOrderEmpty, Converter={StaticResource BoolToVisibility}}">
                         <TextBlock Text="&#xE7BF;" FontFamily="{StaticResource IconFont}" FontSize="52" Foreground="{DynamicResource Line}"
                                    HorizontalAlignment="Center"/>
-                        <TextBlock Text="No items yet" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0"/>
-                        <TextBlock Text="Tap an item on the left to add it." Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                        <TextBlock Text="No items in order" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold" HorizontalAlignment="Center" Margin="0,14,0,0"/>
+                        <TextBlock Text="Select items to begin." Foreground="{DynamicResource Muted}" HorizontalAlignment="Center" Margin="0,4,0,0"/>
                     </StackPanel>
 
                     <!-- Footer: discount, totals, pay -->

@@ -67,7 +67,7 @@
                 <StackPanel>
                     <TextBlock Text="No menu items yet" Style="{StaticResource Heading}"/>
                     <TextBlock Foreground="{DynamicResource Muted}" Margin="0,8,0,0"
-                               Text="Tap “+ Add menu item”. For packaged snacks choose “Sold as-is”. For drinks or food you make, choose “Made from ingredients” and list what one serving uses."/>
+                               Text="Use “+ Add menu item”. Choose “Resale item” for packaged goods, or “Prepared item” for drinks and food made from a recipe."/>
                 </StackPanel>
             </Border>
         </Grid>

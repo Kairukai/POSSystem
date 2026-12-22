@@ -32,7 +32,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         ThemeManager.Apply(choice.Key);
         foreach (var t in Themes) t.IsSelected = t.Key == choice.Key;
         if (Try(() => Ctx.Settings.Set(ThemeManager.SettingKey, choice.Key), "save the look"))
-            Shell.ShowToast($"Look changed to “{choice.Name}”.");
+            Shell.ShowToast($"Appearance set to “{choice.Name}”.");
     }
 
     public override string Title => "Settings";
@@ -63,8 +63,8 @@ public sealed partial class SettingsViewModel : PageViewModel
             foreach (var b in Ctx.Backups.ListBackups().Take(15))
                 Backups.Add(new BackupRow(b, b.CreatedAt.ToString("ddd d MMM yyyy, h:mm tt", CultureInfo.InvariantCulture), ReasonText(b.Reason)));
             ExtraFolderText = Ctx.Settings.ExtraBackupFolder is { } f
-                ? $"Each backup is also copied to: {f}"
-                : "Backups are only kept on this laptop. Choose a USB stick or another folder for a second copy.";
+                ? $"Secondary copy: {f}"
+                : "Backups are stored on this computer only. Set a USB drive or second folder for an extra copy.";
             OnPropertyChanged(nameof(HasExtraFolder));
         }, "load the backups");
     }
@@ -72,8 +72,8 @@ public sealed partial class SettingsViewModel : PageViewModel
     private static string ReasonText(string reason) => reason switch
     {
         "daily" => "Daily",
-        "closing" => "When closing",
-        "manual" => "Made by hand",
+        "closing" => "On exit",
+        "manual" => "Manual",
         "before-update" => "Before an update",
         "before-restore" => "Before a restore",
         _ => reason,
@@ -84,13 +84,13 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         if (string.IsNullOrWhiteSpace(ShopName))
         {
-            Shell.ShowMessage("Please type the name of your shop.");
+            Shell.ShowMessage("Enter the business name.");
             return;
         }
         if (Try(() => Ctx.Settings.ShopName = ShopName, "save the shop name"))
         {
             Ctx.ReloadSettings();
-            Shell.ShowToast("Shop name saved.");
+            Shell.ShowToast("Business name saved.");
         }
     }
 
@@ -99,19 +99,19 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         if (!PinHasher.IsValidPin(NewPin))
         {
-            Shell.ShowMessage("The PIN must be 4 to 8 numbers.");
+            Shell.ShowMessage("PIN must be 4–8 digits.");
             return;
         }
         if (NewPin != NewPinAgain)
         {
-            Shell.ShowMessage("The two PINs are not the same. Please type them again.");
+            Shell.ShowMessage("PINs do not match.");
             NewPinAgain = "";
             return;
         }
         if (Try(() => Ctx.Settings.SetPin(NewPin), "change the PIN"))
         {
             NewPin = NewPinAgain = "";
-            Shell.ShowToast("PIN changed. Remember the new one!");
+            Shell.ShowToast("PIN changed.");
         }
     }
 
@@ -120,11 +120,11 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         if (!int.TryParse(DiscountText.Trim().TrimEnd('%'), NumberStyles.None, CultureInfo.InvariantCulture, out var pct))
         {
-            Shell.ShowMessage("Please type a whole number, like 20.");
+            Shell.ShowMessage("Enter a whole number, e.g. 20.");
             return;
         }
         if (Try(() => Ctx.Settings.DiscountPercent = pct, "save the discount"))
-            Shell.ShowToast($"Senior/PWD discount is now {pct}%.");
+            Shell.ShowToast($"Senior/PWD discount rate set to {pct}%.");
     }
 
     [RelayCommand]
@@ -133,7 +133,7 @@ public sealed partial class SettingsViewModel : PageViewModel
         if (SelectedCurrency == Ctx.Settings.Currency) return;
         if (!await Shell.Confirm($"Change the currency to {SelectedCurrency.DisplayName}?",
                 "Prices are NOT converted: ₱45.00 would simply show as " + new MoneyFormatter(SelectedCurrency).Format(4500) +
-                ". Only do this if you are setting up the shop.", "Change currency"))
+                ". Change only during initial setup.", "Change currency"))
         {
             SelectedCurrency = Ctx.Settings.Currency;
             return;
@@ -150,7 +150,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     {
         if (!int.TryParse(KeepText.Trim(), NumberStyles.None, CultureInfo.InvariantCulture, out var keep))
         {
-            Shell.ShowMessage("Please type a whole number, like 60.");
+            Shell.ShowMessage("Enter a whole number, e.g. 60.");
             return;
         }
         if (Try(() => Ctx.Settings.BackupKeepCount = keep, "save the setting")) Shell.ShowToast("Saved.");
@@ -169,7 +169,7 @@ public sealed partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private void ChooseExtraFolder()
     {
-        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Choose where to put a second copy of the backups" };
+        var dialog = new Microsoft.Win32.OpenFolderDialog { Title = "Secondary backup location" };
         if (dialog.ShowDialog() != true) return;
         if (Try(() =>
             {
@@ -177,7 +177,7 @@ public sealed partial class SettingsViewModel : PageViewModel
                 Ctx.Backups.BackupNow("manual");
             }, "use that folder"))
         {
-            Shell.ShowToast("Backups will also be copied there.");
+            Shell.ShowToast("Secondary backup location set.");
             LoadBackups();
         }
     }
@@ -191,10 +191,10 @@ public sealed partial class SettingsViewModel : PageViewModel
     [RelayCommand]
     private async Task Restore(BackupRow row)
     {
-        if (!await Shell.Confirm($"Go back to the backup from {row.WhenText}?",
+        if (!await Shell.Confirm($"Restore the backup from {row.WhenText}?",
                 "Everything recorded after that time (sales, stock changes, menu changes) will be replaced by the backup. " +
-                "A copy of the data as it is now is saved first, just in case.",
-                "Restore this backup", "Go back", danger: true))
+                "The current data is backed up first.",
+                "Restore backup", "Cancel", danger: true))
             return;
         if (!await Shell.AskPin()) return;
         if (!Try(() => Ctx.Backups.Restore(row.Info.FilePath), "restore the backup")) return;
@@ -226,8 +226,8 @@ public sealed partial class SettingsViewModel : PageViewModel
         {
             await Shell.CheckForUpdatesAsync();
             Shell.ShowMessage(Shell.IsUpdateReady
-                ? $"Version {Shell.UpdateVersion} is ready. Tap “Install” at the top of the sell screen."
-                : "No new version found (or no internet right now).");
+                ? $"Version {Shell.UpdateVersion} is ready. Select “Install” at the top of the sales screen."
+                : "No update available (or no internet connection).");
         }
         finally
         {
