@@ -483,7 +483,7 @@ public sealed class CatalogService(Database db, TimeProvider clock)
         var clash = conn.ExecuteScalar<long>(
             $"SELECT COUNT(*) FROM {table} WHERE is_active = 1 AND name = @name COLLATE NOCASE AND id IS NOT @exceptId",
             new { name, exceptId }, tx) > 0;
-        if (clash) throw new UserFacingException(string.Format(message, name));
+        if (clash) throw new UserFacingException(string.Format(System.Globalization.CultureInfo.InvariantCulture, message, name));
     }
 
     private static void EnsureCategory(SqliteConnection conn, SqliteTransaction tx, long? categoryId)

@@ -40,6 +40,7 @@ public partial class App : Application
         _log = new FileLog(AppInfo.LogDirectory);
         _log.Info($"Starting SnackPOS {AppInfo.Version}. Data: {AppInfo.DataDirectory}");
         HookUnhandledErrors(_log);
+        BindingErrorLog.Attach(_log);
 
         var clock = TimeProvider.System;
         var db = new Database(AppInfo.DatabasePath);
@@ -91,10 +92,32 @@ public partial class App : Application
 
         // Quietly look for an update once the window is up; never blocks or bothers anyone.
         Dispatcher.InvokeAsync(() => _ = shell.CheckForUpdatesAsync(), DispatcherPriority.ApplicationIdle);
+
+        // The app may stay open for days: keep making the daily backup, and look for updates now and then.
+        _housekeeping = new DispatcherTimer { Interval = TimeSpan.FromHours(1) };
+        _housekeeping.Tick += (_, _) => Housekeeping(backups, shell);
+        _housekeeping.Start();
+    }
+
+    private DispatcherTimer? _housekeeping;
+    private int _housekeepingTicks;
+
+    private void Housekeeping(BackupService backups, ShellViewModel shell)
+    {
+        try
+        {
+            backups.EnsureDailyBackup();
+        }
+        catch (Exception ex)
+        {
+            _log?.Error("Daily backup failed", ex);
+        }
+        if (++_housekeepingTicks % 6 == 0 && !shell.IsUpdateReady) _ = shell.CheckForUpdatesAsync();
     }
 
     protected override void OnExit(ExitEventArgs e)
     {
+        _housekeeping?.Stop();
         try
         {
             _services?.GetService<BackupService>()?.BackupOnClose();

@@ -99,7 +99,8 @@ public sealed class BackupService(
 
     /// <summary>
     /// Replaces the current data with a backup. A "before-restore" backup of the current data is made first,
-    /// so a restore can itself be undone.
+    /// so a restore can itself be undone. A backup made by an older version is brought up to date (migrated)
+    /// after restoring; one made by a newer version is refused.
     /// </summary>
     public void Restore(string backupPath)
     {
@@ -111,6 +112,8 @@ public sealed class BackupService(
             using var cmd = check.CreateCommand();
             cmd.CommandText = "PRAGMA integrity_check;";
             if (cmd.ExecuteScalar() as string != "ok") throw new UserFacingException("That backup file is damaged and can't be used.");
+            if (SchemaVersion(check) > Migrator.LatestVersion)
+                throw new UserFacingException("That backup was made by a newer version of SnackPOS. Please update SnackPOS first.");
         }
 
         BackupNow("before-restore");
@@ -121,7 +124,18 @@ public sealed class BackupService(
             source.Open();
             source.BackupDatabase(dest);
         }
-        log?.Info($"Restored from backup: {backupPath}");
+        // Backups from older versions lack newer tables and columns.
+        var ran = new Migrator(db).MigrateToLatest();
+        log?.Info($"Restored from backup: {backupPath}" + (ran > 0 ? $" (updated with {ran} migration(s))" : ""));
+    }
+
+    private static int SchemaVersion(SqliteConnection conn)
+    {
+        using var cmd = conn.CreateCommand();
+        cmd.CommandText = "SELECT COUNT(*) FROM sqlite_master WHERE type = 'table' AND name = 'schema_version'";
+        if (Convert.ToInt64(cmd.ExecuteScalar(), CultureInfo.InvariantCulture) == 0) return 0;
+        cmd.CommandText = "SELECT COALESCE(MAX(version), 0) FROM schema_version";
+        return Convert.ToInt32(cmd.ExecuteScalar(), CultureInfo.InvariantCulture);
     }
 
     private void Prune()

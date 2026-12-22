@@ -132,11 +132,7 @@
                                             <RowDefinition Height="Auto"/>
                                         </Grid.RowDefinitions>
                                         <Border CornerRadius="{DynamicResource RadiusSmall}" Background="{DynamicResource Subtle}">
-                                            <Border CornerRadius="{DynamicResource RadiusSmall}">
-                                                <Border.Background>
-                                                    <ImageBrush ImageSource="{Binding Photo}" Stretch="UniformToFill"/>
-                                                </Border.Background>
-                                            </Border>
+                                            <Border CornerRadius="{DynamicResource RadiusSmall}" Background="{Binding PhotoBrush}"/>
                                         </Border>
                                         <TextBlock Grid.Row="1" Text="{Binding Name}" FontSize="{StaticResource FontBase}" FontWeight="SemiBold" Margin="0,8,0,0"
                                                    TextTrimming="CharacterEllipsis" TextWrapping="NoWrap"/>

@@ -121,9 +121,9 @@ public sealed partial class ShellViewModel : ObservableObject
     [RelayCommand]
     private async Task ApplyUpdate()
     {
-        if (CurrentPage == _sell && _sell is { HasOrder: true })
+        if (_sell is { HasOrder: true })
         {
-            ShowMessage("Please finish or clear the current order first.");
+            ShowMessage("There is an unfinished order on the selling screen. Please finish or clear it first.");
             return;
         }
         if (!await Confirm("Install the new version?",

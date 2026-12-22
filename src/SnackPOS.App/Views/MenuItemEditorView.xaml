@@ -39,12 +39,8 @@
                             <TextBlock Text="&#xE722;" FontFamily="{StaticResource IconFont}" FontSize="34" Foreground="{DynamicResource Muted}"
                                        HorizontalAlignment="Center" VerticalAlignment="Center"
                                        Visibility="{Binding HasPhoto, Converter={StaticResource InverseBoolToVisibility}}"/>
-                            <Border CornerRadius="{DynamicResource RadiusSmall}"
-                                    Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVisibility}}">
-                                <Border.Background>
-                                    <ImageBrush ImageSource="{Binding Photo}" Stretch="UniformToFill"/>
-                                </Border.Background>
-                            </Border>
+                            <Border CornerRadius="{DynamicResource RadiusSmall}" Background="{Binding PhotoBrush}"
+                                    Visibility="{Binding HasPhoto, Converter={StaticResource BoolToVisibility}}"/>
                         </Grid>
                     </Border>
                     <StackPanel Margin="20,0,0,0" VerticalAlignment="Center">

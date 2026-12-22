@@ -252,6 +252,7 @@ public sealed partial class CategoryPillViewModel(long? categoryId, string name)
 public sealed class TileViewModel(MenuItem item, Brush background, string priceText, string? badge, ImageSource? photo)
 {
     public ImageSource? Photo { get; } = photo;
+    public Brush? PhotoBrush { get; } = Photos.ToBrush(photo);
     public bool HasPhoto => Photo is not null;
     public bool HasNoPhoto => Photo is null;
     public MenuItem Item { get; } = item;

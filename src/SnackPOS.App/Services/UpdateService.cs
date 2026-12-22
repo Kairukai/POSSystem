@@ -1,3 +1,4 @@
+using System.IO;
 using SnackPOS.Core.Logging;
 using Velopack;
 using Velopack.Sources;
@@ -14,7 +15,22 @@ public sealed class UpdateService(FileLog log)
 {
     public const string RepoUrl = "https://github.com/Kairukai/POSSystem";
 
-    private readonly UpdateManager _manager = new(new GithubSource(RepoUrl, accessToken: null, prerelease: false));
+    /// <summary>
+    /// Testing aid: set this environment variable to a folder (or http URL) holding Velopack release files to
+    /// update from there instead of GitHub.
+    /// </summary>
+    public const string SourceOverrideVariable = "SNACKPOS_UPDATE_SOURCE";
+
+    private readonly UpdateManager _manager = new(CreateSource());
+
+    private static IUpdateSource CreateSource()
+    {
+        var custom = Environment.GetEnvironmentVariable(SourceOverrideVariable);
+        if (string.IsNullOrWhiteSpace(custom)) return new GithubSource(RepoUrl, accessToken: null, prerelease: false);
+        return custom.StartsWith("http", StringComparison.OrdinalIgnoreCase)
+            ? new SimpleWebSource(custom)
+            : new SimpleFileSource(new DirectoryInfo(custom));
+    }
     private UpdateInfo? _ready;
 
     /// <summary>False when running from Visual Studio / dotnet run: updates only work in the installed app.</summary>

@@ -234,9 +234,10 @@ public sealed partial class MenuItemEditorViewModel : PageViewModel
     [ObservableProperty] private string _startingStockText = "";
 
     /// <summary>The photo shown in the editor (saved, or newly chosen but not yet saved).</summary>
-    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasPhoto), nameof(PhotoButtonText))]
+    [ObservableProperty, NotifyPropertyChangedFor(nameof(HasPhoto), nameof(PhotoButtonText), nameof(PhotoBrush))]
     private System.Windows.Media.ImageSource? _photo;
     public bool HasPhoto => Photo is not null;
+    public System.Windows.Media.Brush? PhotoBrush => Photos.ToBrush(Photo);
     public string PhotoButtonText => HasPhoto ? "Change photo" : "Choose photo";
     private byte[]? _newPhoto;      // chosen, saved with the item
     private bool _photoRemoved;     // "Remove photo" tapped, applied on save
