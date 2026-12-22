@@ -79,7 +79,7 @@ public sealed partial class ReportsViewModel : PageViewModel
         var to = DateOnly.FromDateTime(To.Value);
         if (to < from) (from, to) = (to, from);
         Shell.Navigate(new PrintPreviewViewModel(Ctx, Shell,
-            Infrastructure.Printing.ReportDocuments.SalesReport(Ctx, from, to, RangeName)));
+            Infrastructure.Printing.ReportDocuments.SalesReport(Ctx, from, to, RangeName), this));
     }
 
     private void Load()

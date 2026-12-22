@@ -43,5 +43,6 @@ public sealed partial class MoreViewModel(ShopContext ctx, ShellViewModel shell)
     [RelayCommand] private void OpenSales() => Shell.Navigate(new SalesHistoryViewModel(Ctx, Shell));
     [RelayCommand] private void OpenReports() => Shell.Navigate(new ReportsViewModel(Ctx, Shell));
     [RelayCommand] private void OpenCashCount() => Shell.Navigate(new CashCountViewModel(Ctx, Shell));
+    [RelayCommand] private void OpenEndOfMonth() => Shell.Navigate(new EndOfMonthViewModel(Ctx, Shell));
     [RelayCommand] private void OpenSettings() => Shell.Navigate(new SettingsViewModel(Ctx, Shell));
 }

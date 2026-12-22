@@ -81,7 +81,7 @@ public sealed partial class CashCountViewModel : PageViewModel
     /// <summary>Today's end-of-day report (includes the saved cash count, if any).</summary>
     [RelayCommand]
     private void Print() => Shell.Navigate(new PrintPreviewViewModel(Ctx, Shell,
-        Infrastructure.Printing.ReportDocuments.SalesReport(Ctx, Ctx.Today, Ctx.Today, "Today")));
+        Infrastructure.Printing.ReportDocuments.SalesReport(Ctx, Ctx.Today, Ctx.Today, "Today"), this));
 
     [RelayCommand]
     private void Save()

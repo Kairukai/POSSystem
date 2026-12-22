@@ -3,6 +3,7 @@ using System.Windows;
 using System.Windows.Documents;
 using System.Windows.Media;
 using SnackPOS.Core.Inventory;
+using SnackPOS.Core.Reports;
 using SnackPOS.Core.Sales;
 
 namespace SnackPOS.App.Infrastructure.Printing;
@@ -125,6 +126,78 @@ public static class ReportDocuments
             }
 
             if (oneDay) AddSignatures(doc, narrow);
+            AddFooter(doc, narrow);
+            return doc;
+        });
+    }
+
+    // ======================================================================
+    // End-of-month report: sales, expenses, what is left over
+    // ======================================================================
+
+    public static PrintableReport MonthlyReport(ShopContext ctx, DateOnly month)
+    {
+        var from = ExpenseService.MonthOf(month);
+        var to = ExpenseService.EndOfMonth(month);
+        const string title = "End-of-month report";
+        return new PrintableReport(title, width =>
+        {
+            var narrow = IsNarrow(width);
+            var m = ctx.Money;
+            var s = ctx.Reports.GetSummary(from, to);
+            var expenses = ctx.Expenses.GetExpenses(from);
+            var expenseTotal = expenses.Sum(e => e.AmountMinor);
+            var left = s.NetMinor - expenseTotal;
+            var days = ctx.Reports.GetDailyTotals(from, to);
+            var doc = NewDocument(width);
+
+            AddHeader(doc, ctx, title, from.ToString("MMMM yyyy", Inv), narrow);
+
+            AddSection(doc, "Summary", narrow);
+            AddKeyValues(doc, narrow,
+                ("Sales", m.Format(s.NetMinor), false),
+                ("Expenses", expenseTotal == 0 ? m.Format(0) : "−" + m.Format(expenseTotal), false),
+                (left < 0 ? "Short (expenses more than sales)" : "Left over (sales − expenses)", m.Format(Math.Abs(left)), true));
+
+            AddSection(doc, "Sales", narrow);
+            AddKeyValues(doc, narrow,
+                ("Number of sales", s.SalesCount.ToString("N0", Inv), false),
+                ("Items sold", s.ItemsSold.ToString("N0", Inv), false),
+                ("Average sale", s.SalesCount == 0 ? "–" : m.Format(s.NetMinor / s.SalesCount), false),
+                ("Days open (with sales)", days.Count.ToString(Inv), false),
+                ("Average per day open", days.Count == 0 ? "–" : m.Format(s.NetMinor / days.Count), false),
+                ("Senior/PWD discounts", s.DiscountMinor == 0 ? m.Format(0) : "−" + m.Format(s.DiscountMinor), false),
+                ("Cancelled sales", s.VoidedCount == 0 ? "None" : $"{s.VoidedCount}  ({m.Format(s.VoidedMinor)}, not counted)", false),
+                ("Paid in cash", m.Format(s.CashMinor), false),
+                ("Paid by GCash", m.Format(s.GCashMinor), false));
+
+            AddSection(doc, "Expenses", narrow);
+            if (expenses.Count == 0)
+                AddParagraph(doc, "No expenses were entered for this month.", narrow, Grey);
+            else
+                AddTable(doc, narrow, [("Expense", 4, false), ("Amount", 2, true)],
+                    expenses.Select(e => new[] { e.Name, m.Format(e.AmountMinor) }),
+                    footer: ["Total", m.Format(expenseTotal)]);
+
+            if (days.Count > 0)
+            {
+                AddSection(doc, "Day by day", narrow);
+                AddTable(doc, narrow,
+                    [("Day", 3, false), ("Sales", 1, true), ("Total", 2, true)],
+                    days.Select(d => new[] { d.Date.ToString("ddd d MMM", Inv), d.SalesCount.ToString(Inv), m.Format(d.NetMinor) }),
+                    footer: ["Total", s.SalesCount.ToString(Inv), m.Format(s.NetMinor)]);
+            }
+
+            var best = ctx.Reports.GetBestSellers(from, to, 10);
+            if (best.Count > 0)
+            {
+                AddSection(doc, "Best sellers", narrow);
+                AddTable(doc, narrow,
+                    [("Item", 4, false), ("Qty", 1, true), ("Amount", 2, true)],
+                    best.Select(b => new[] { b.DisplayName, b.Quantity.ToString(Inv), m.Format(b.RevenueMinor) }));
+            }
+
+            AddSignatures(doc, narrow, "Prepared by");
             AddFooter(doc, narrow);
             return doc;
         });
@@ -288,10 +361,10 @@ public static class ReportDocuments
             BorderThickness = new Thickness(0, topRule ? 1 : 0, 0, bottomRule ? 0.75 : 0),
         };
 
-    private static void AddSignatures(FlowDocument doc, bool narrow)
+    private static void AddSignatures(FlowDocument doc, bool narrow, string first = "Counted by")
     {
         var p = new Paragraph { Margin = new Thickness(0, narrow ? 18 : 40, 0, 0) };
-        p.Inlines.Add(new Run("Counted by: ________________________"));
+        p.Inlines.Add(new Run($"{first}: ________________________"));
         p.Inlines.Add(new LineBreak());
         p.Inlines.Add(new LineBreak());
         p.Inlines.Add(new Run("Checked by: ________________________"));

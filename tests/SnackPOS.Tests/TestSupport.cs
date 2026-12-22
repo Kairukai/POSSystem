@@ -45,6 +45,7 @@ public sealed class TestShop : IDisposable
         Inventory = new InventoryService(Db, Clock);
         Sales = new SalesService(Db, Clock);
         Reports = new ReportService(Db, Clock);
+        Expenses = new ExpenseService(Db, Clock);
     }
 
     public string Folder { get; }
@@ -55,6 +56,7 @@ public sealed class TestShop : IDisposable
     public InventoryService Inventory { get; }
     public SalesService Sales { get; }
     public ReportService Reports { get; }
+    public ExpenseService Expenses { get; }
 
     public BackupService CreateBackups(int keep = 30, string? extraFolder = null) =>
         new(Db, Path.Combine(Folder, "Backups"), Clock, () => keep, () => extraFolder);

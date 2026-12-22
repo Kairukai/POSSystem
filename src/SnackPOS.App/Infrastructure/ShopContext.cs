@@ -19,7 +19,8 @@ public sealed partial class ShopContext : ObservableObject
 {
     public ShopContext(
         Database db, TimeProvider clock, FileLog log, SettingsService settings, CatalogService catalog,
-        InventoryService inventory, SalesService sales, ReportService reports, BackupService backups, UpdateService updates)
+        InventoryService inventory, SalesService sales, ReportService reports, ExpenseService expenses, BackupService backups,
+        UpdateService updates)
     {
         Db = db;
         Clock = clock;
@@ -29,6 +30,7 @@ public sealed partial class ShopContext : ObservableObject
         Inventory = inventory;
         Sales = sales;
         Reports = reports;
+        Expenses = expenses;
         Backups = backups;
         Updates = updates;
         _money = settings.CreateMoneyFormatter();
@@ -43,6 +45,7 @@ public sealed partial class ShopContext : ObservableObject
     public InventoryService Inventory { get; }
     public SalesService Sales { get; }
     public ReportService Reports { get; }
+    public ExpenseService Expenses { get; }
     public BackupService Backups { get; }
     public UpdateService Updates { get; }
 
