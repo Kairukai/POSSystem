@@ -37,3 +37,18 @@ The installed app checks this repo's GitHub Releases for updates (the repo must 
 4. Open apps see "A new version is ready" the next time they start with internet.
 
 Unsigned installers show Windows SmartScreen on first install ("More info" → "Run anyway"); updates don't.
+
+## Testing updates locally
+Updates can be tested without GitHub or touching a real install: build two versions under a separate package id
+into one folder, install the older one, and point the app at that folder.
+
+```powershell
+dotnet publish src\SnackPOS.App\SnackPOS.App.csproj -c Release -o pub1 -p:Version=9.0.1
+dotnet vpk pack --packId SnackPOSUpdateTest --packVersion 9.0.1 --packDir pub1 --mainExe SnackPOS.exe --runtime win-x64 --packTitle "SnackPOS Update Test" --shortcuts StartMenuRoot -o feed
+# copy feed\SnackPOSUpdateTest-win-Setup.exe aside, then repeat publish + pack with 9.0.2 into the same feed
+$env:SNACKPOS_DATA_DIR = "C:\temp\snackpos-test-data"   # never test on real data
+$env:SNACKPOS_UPDATE_SOURCE = "$PWD\feed"               # update from this folder instead of GitHub
+.\SnackPOSUpdateTest-9.0.1-Setup.exe --silent
+& "$env:LOCALAPPDATA\SnackPOSUpdateTest\SnackPOS Update Test.exe"   # banner → Install → restarts on 9.0.2
+& "$env:LOCALAPPDATA\SnackPOSUpdateTest\Update.exe" --uninstall --silent
+```
