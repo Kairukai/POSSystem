@@ -2,7 +2,7 @@
   <!-- Shared settings for every project in the solution. -->
   <PropertyGroup>
     <!-- Single source of truth for the app version. build/build-installer.ps1 reads this too. -->
-    <Version>0.1.0</Version>
+    <Version>0.2.0</Version>
     <Product>SnackPOS</Product>
     <Company>SnackPOS</Company>
     <LangVersion>latest</LangVersion>
