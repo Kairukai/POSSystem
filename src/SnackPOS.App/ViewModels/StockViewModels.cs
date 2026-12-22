@@ -86,7 +86,7 @@ public sealed class StockRow(StockLevel level)
     public string Kind => Level.IsSoldAsIs ? "Menu item (sold as-is)" : "Ingredient";
 
     internal static string Plural(string word, bool many) =>
-        !many || word.EndsWith('s') ? word : word.EndsWith('x') || word.EndsWith("ch") || word.EndsWith("sh") ? word + "es" : word + "s";
+        !many || word.EndsWith('s') ? word : word.EndsWith('x') || word.EndsWith("ch", StringComparison.Ordinal) || word.EndsWith("sh", StringComparison.Ordinal) ? word + "es" : word + "s";
 }
 
 // ============================== Bought / Count / Used up ==============================

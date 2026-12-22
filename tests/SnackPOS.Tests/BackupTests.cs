@@ -111,6 +111,36 @@ public class BackupTests
     }
 
     [Fact]
+    public void Restoring_a_backup_from_an_older_version_brings_it_up_to_date()
+    {
+        using var shop = new TestShop();
+        // A backup made by version 1 of the schema (before photos and expenses existed).
+        var oldPath = Path.Combine(shop.Folder, "snackpos-20261201-090000-daily.db");
+        new Migrator(new Database(oldPath), [Migrator.All[0]]).MigrateToLatest();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+
+        shop.CreateBackups().Restore(oldPath);
+
+        Assert.Equal(Migrator.LatestVersion, new Migrator(shop.Db).CurrentVersion());
+        Assert.Empty(shop.Catalog.GetMenuItems());               // reads the photos table
+        Assert.Empty(shop.Expenses.GetExpenses(shop.Reports.Today)); // expenses table exists
+    }
+
+    [Fact]
+    public void Backup_from_a_newer_version_is_refused()
+    {
+        using var shop = new TestShop();
+        var newerPath = Path.Combine(shop.Folder, "snackpos-20261201-090000-daily.db");
+        new Migrator(new Database(newerPath), [.. Migrator.All,
+            new Migrator.Migration(Migrator.LatestVersion + 1, "future", "CREATE TABLE future (id INTEGER);")]).MigrateToLatest();
+        Microsoft.Data.Sqlite.SqliteConnection.ClearAllPools();
+
+        var ex = Assert.Throws<UserFacingException>(() => shop.CreateBackups().Restore(newerPath));
+        Assert.Contains("newer version", ex.Message);
+        Assert.Equal(Migrator.LatestVersion, new Migrator(shop.Db).CurrentVersion()); // current data untouched
+    }
+
+    [Fact]
     public void Damaged_backup_is_refused()
     {
         using var shop = new TestShop();

@@ -32,7 +32,7 @@ public sealed partial class Migrator(Database db, IReadOnlyList<Migrator.Migrati
             if (!m.Success) continue;
             using var stream = asm.GetManifestResourceStream(name)!;
             using var reader = new StreamReader(stream);
-            list.Add(new Migration(int.Parse(m.Groups[1].Value), m.Groups[2].Value, reader.ReadToEnd()));
+            list.Add(new Migration(int.Parse(m.Groups[1].Value, System.Globalization.CultureInfo.InvariantCulture), m.Groups[2].Value, reader.ReadToEnd()));
         }
         list.Sort((a, b) => a.Version.CompareTo(b.Version));
         for (var i = 0; i < list.Count; i++)

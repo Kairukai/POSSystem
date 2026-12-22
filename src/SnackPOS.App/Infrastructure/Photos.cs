@@ -83,6 +83,15 @@ public static class Photos
         }
     }
 
+    /// <summary>A fill brush for a photo (cropped to fill, like a cover image), or null.</summary>
+    public static Brush? ToBrush(ImageSource? image)
+    {
+        if (image is null) return null;
+        var brush = new ImageBrush(image) { Stretch = Stretch.UniformToFill };
+        brush.Freeze();
+        return brush;
+    }
+
     /// <summary>Clockwise rotation stored in a photo's EXIF orientation tag (0 if none).</summary>
     private static double ExifRotation(BitmapFrame frame)
     {
