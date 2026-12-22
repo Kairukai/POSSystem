@@ -1,0 +1,69 @@
+<UserControl x:Class="SnackPOS.App.Views.SalesHistoryView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SnackPOS.App.ViewModels"
+             xmlns:views="clr-namespace:SnackPOS.App.Views"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SalesHistoryViewModel}">
+    <DockPanel>
+        <views:PageHeader DockPanel.Dock="Top" Title="Sales"/>
+        <Border DockPanel.Dock="Top" Padding="40,20,40,0">
+            <StackPanel>
+                <StackPanel Orientation="Horizontal">
+                    <Button Content="◀" Width="70" Padding="0" Command="{Binding PreviousDayCommand}" ToolTip="Day before"/>
+                    <TextBlock Text="{Binding DateText}" Style="{StaticResource Title}" VerticalAlignment="Center" Margin="20,0" MinWidth="200" TextAlignment="Center"/>
+                    <Button Content="▶" Width="70" Padding="0" Command="{Binding NextDayCommand}" ToolTip="Day after"/>
+                    <Button Content="Today" Style="{StaticResource QuietButton}" Margin="16,0,0,0" Command="{Binding GoTodayCommand}"/>
+                </StackPanel>
+                <TextBlock Text="{Binding SummaryText}" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold" Margin="0,16,0,0"/>
+                <TextBlock Text="{Binding PaymentsText}" Foreground="{DynamicResource Muted}"/>
+                <TextBlock Text="Tap a sale to see it or cancel it." Style="{StaticResource MutedText}" Margin="0,8,0,0"/>
+            </StackPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <ItemsControl ItemsSource="{Binding Rows}" Margin="40,12,40,24">
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate DataType="vm:SaleRow">
+                        <Button Margin="0,0,0,8" Padding="20,10" HorizontalContentAlignment="Stretch"
+                                Command="{Binding DataContext.OpenCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="110"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="110"/>
+                                    <ColumnDefinition Width="170"/>
+                                </Grid.ColumnDefinitions>
+                                <StackPanel>
+                                    <TextBlock Text="{Binding TimeText}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="{Binding Number}" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                                <StackPanel Grid.Column="1" Margin="0,0,16,0">
+                                    <TextBlock Text="{Binding ItemsText}" FontWeight="Normal" TextTrimming="CharacterEllipsis" MaxHeight="56"/>
+                                    <TextBlock Text="CANCELLED" Foreground="{DynamicResource Danger}" FontWeight="Bold" FontSize="{StaticResource FontSmall}"
+                                               Visibility="{Binding IsVoided, Converter={StaticResource BoolToVisibility}}"/>
+                                    <TextBlock Text="Senior/PWD discount" Style="{StaticResource MutedText}"
+                                               Visibility="{Binding HasDiscount, Converter={StaticResource BoolToVisibility}}"/>
+                                </StackPanel>
+                                <TextBlock Grid.Column="2" Text="{Binding MethodText}" Foreground="{DynamicResource Muted}" FontWeight="Normal" VerticalAlignment="Center"/>
+                                <TextBlock Grid.Column="3" Text="{Binding TotalText}" FontSize="{StaticResource FontLarge}" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                    <TextBlock.Style>
+                                        <Style TargetType="TextBlock">
+                                            <Style.Triggers>
+                                                <DataTrigger Binding="{Binding IsVoided}" Value="True">
+                                                    <Setter Property="TextDecorations" Value="Strikethrough"/>
+                                                    <Setter Property="Foreground" Value="{DynamicResource Muted}"/>
+                                                </DataTrigger>
+                                            </Style.Triggers>
+                                        </Style>
+                                    </TextBlock.Style>
+                                </TextBlock>
+                            </Grid>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

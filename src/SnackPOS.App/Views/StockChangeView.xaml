@@ -1,0 +1,59 @@
+<UserControl x:Class="SnackPOS.App.Views.StockChangeView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SnackPOS.App.ViewModels"
+             xmlns:infra="clr-namespace:SnackPOS.App.Infrastructure"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:StockChangeViewModel}" Width="640">
+    <StackPanel>
+        <TextBlock Text="{Binding Title}" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}"/>
+        <TextBlock Text="{Binding RecordedText}" Style="{StaticResource MutedText}" Margin="0,4,0,0"/>
+
+        <StackPanel Orientation="Horizontal" Margin="0,16,0,0" Visibility="{Binding CanUsePacks, Converter={StaticResource BoolToVisibility}}">
+            <Button Style="{StaticResource PillButton}" Content="{Binding PackChoiceText}" Tag="{Binding InPacks}" Command="{Binding UsePacksCommand}"/>
+            <Button Style="{StaticResource PillButton}" Content="{Binding UnitChoiceText}" Tag="{Binding InUnits}" Command="{Binding UseUnitsCommand}"/>
+        </StackPanel>
+
+        <TextBlock Text="{Binding Question}" Style="{StaticResource Label}"/>
+        <StackPanel Orientation="Horizontal">
+            <TextBox Text="{Binding AmountText, UpdateSourceTrigger=PropertyChanged}" Width="200" infra:FocusOnLoad.Enabled="True"/>
+            <TextBlock Text="{Binding UnitText}" VerticalAlignment="Center" Margin="12,0,0,0" FontSize="{StaticResource FontLarge}"/>
+        </StackPanel>
+        <TextBlock Text="{Binding PreviewText}" Margin="0,10,0,0" Foreground="{DynamicResource AccentDark}" FontWeight="SemiBold"
+                   Visibility="{Binding PreviewText, Converter={StaticResource NullToVisibility}}"/>
+
+        <StackPanel Visibility="{Binding IsUsedUp, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="Why? (optional)" Style="{StaticResource Label}"/>
+            <ItemsControl ItemsSource="{Binding Reasons}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate><WrapPanel/></ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Content="{Binding}" Style="{StaticResource PillButton}"
+                                Command="{Binding DataContext.PickReasonCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                CommandParameter="{Binding}">
+                            <Button.Tag>
+                                <MultiBinding Converter="{StaticResource EqualsConverter}">
+                                    <Binding/>
+                                    <Binding Path="DataContext.Reason" RelativeSource="{RelativeSource AncestorType=UserControl}"/>
+                                </MultiBinding>
+                            </Button.Tag>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+        </StackPanel>
+
+        <Border Background="{DynamicResource DangerSoft}" CornerRadius="{DynamicResource RadiusSmall}" Padding="14,10" Margin="0,14,0,0"
+                Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}"/>
+        </Border>
+
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+            <Button Content="Cancel" Style="{StaticResource QuietButton}" MinWidth="140" Command="{Binding CancelCommand}"/>
+            <Button Content="Save" Style="{StaticResource PrimaryButton}" MinWidth="180" Margin="12,0,0,0" Command="{Binding SaveCommand}" IsDefault="True"/>
+        </StackPanel>
+    </StackPanel>
+</UserControl>

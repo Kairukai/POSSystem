@@ -1,0 +1,36 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Theme "Ube". Every theme file defines exactly the same keys. -->
+    <sys:String x:Key="ThemeName">Ube</sys:String>
+    <sys:String x:Key="ThemeDescription">Soft ube purple with pastel colours.</sys:String>
+
+    <SolidColorBrush x:Key="Ground" Color="#F5F1FA"/>
+    <SolidColorBrush x:Key="Panel" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Subtle" Color="#ECE5F5"/>
+    <SolidColorBrush x:Key="Line" Color="#E0D6EE"/>
+    <SolidColorBrush x:Key="Text" Color="#24182F"/>
+    <SolidColorBrush x:Key="Muted" Color="#6A5B7D"/>
+    <SolidColorBrush x:Key="Accent" Color="#6D3FA8"/>
+    <SolidColorBrush x:Key="AccentDark" Color="#55308A"/>
+    <SolidColorBrush x:Key="AccentSoft" Color="#EDE3F8"/>
+    <SolidColorBrush x:Key="OnAccent" Color="#FFFFFF"/>
+    <SolidColorBrush x:Key="Danger" Color="#B3261E"/>
+    <SolidColorBrush x:Key="DangerSoft" Color="#FBE7E6"/>
+    <SolidColorBrush x:Key="Warn" Color="#8A5300"/>
+    <SolidColorBrush x:Key="WarnSoft" Color="#FFF0D3"/>
+    <SolidColorBrush x:Key="Scrim" Color="#9924182F"/>
+
+    <!-- Product tile colours, one per category (in order). -->
+    <SolidColorBrush x:Key="Tile1" Color="#E8D9F8"/>
+    <SolidColorBrush x:Key="Tile2" Color="#FBDDEA"/>
+    <SolidColorBrush x:Key="Tile3" Color="#DAE6FA"/>
+    <SolidColorBrush x:Key="Tile4" Color="#DDF1E2"/>
+    <SolidColorBrush x:Key="Tile5" Color="#FCEFCF"/>
+    <SolidColorBrush x:Key="Tile6" Color="#DCF0F3"/>
+
+    <FontFamily x:Key="UiFont">Segoe UI</FontFamily>
+    <CornerRadius x:Key="Radius">18</CornerRadius>
+    <CornerRadius x:Key="RadiusSmall">12</CornerRadius>
+    <DropShadowEffect x:Key="TileShadow" BlurRadius="14" ShadowDepth="2" Direction="270" Color="#3B2160" Opacity="0.12"/>
+</ResourceDictionary>

@@ -1,0 +1,17 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:sys="clr-namespace:System;assembly=System.Runtime">
+    <!-- Sizes shared by every theme. Colours, font and roundness live in Theme/Themes/*.xaml. -->
+
+    <!-- Type scale (device-independent pixels). Base is big on purpose. -->
+    <sys:Double x:Key="FontSmall">17</sys:Double>
+    <sys:Double x:Key="FontBase">20</sys:Double>
+    <sys:Double x:Key="FontLarge">24</sys:Double>
+    <sys:Double x:Key="FontTitle">30</sys:Double>
+    <sys:Double x:Key="FontTotal">44</sys:Double>
+    <sys:Double x:Key="FontHuge">64</sys:Double>
+    <sys:Double x:Key="ButtonHeight">60</sys:Double>
+
+    <!-- Icons: Windows' built-in icon font (Fluent on Windows 11, MDL2 on Windows 10). -->
+    <FontFamily x:Key="IconFont">Segoe Fluent Icons, Segoe MDL2 Assets</FontFamily>
+</ResourceDictionary>

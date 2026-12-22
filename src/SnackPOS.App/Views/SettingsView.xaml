@@ -1,0 +1,194 @@
+<UserControl x:Class="SnackPOS.App.Views.SettingsView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SnackPOS.App.ViewModels"
+             xmlns:views="clr-namespace:SnackPOS.App.Views"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:SettingsViewModel}">
+    <DockPanel>
+        <views:PageHeader DockPanel.Dock="Top" Title="Settings"/>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="40,20,40,40" MaxWidth="1000" HorizontalAlignment="Left">
+                <StackPanel.Resources>
+                    <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                        <Setter Property="Margin" Value="0,0,0,16"/>
+                        <Setter Property="Padding" Value="24,18"/>
+                    </Style>
+                </StackPanel.Resources>
+
+                <!-- Look -->
+                <Border>
+                    <StackPanel>
+                        <TextBlock Text="Look" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="Tap a look to try it. It changes straight away, and you can always change it back."
+                                   Style="{StaticResource MutedText}" Margin="0,4,0,14"/>
+                        <ItemsControl ItemsSource="{Binding Themes}">
+                            <ItemsControl.ItemsPanel>
+                                <ItemsPanelTemplate>
+                                    <UniformGrid Columns="3"/>
+                                </ItemsPanelTemplate>
+                            </ItemsControl.ItemsPanel>
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:ThemeChoiceViewModel">
+                                    <Button Margin="0,0,14,14" Padding="0" Background="Transparent" BorderThickness="3"
+                                            HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"
+                                            Command="{Binding DataContext.ChooseThemeCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                            CommandParameter="{Binding}">
+                                        <Button.Style>
+                                            <Style TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+                                                <Setter Property="BorderBrush" Value="Transparent"/>
+                                                <Style.Triggers>
+                                                    <DataTrigger Binding="{Binding IsSelected}" Value="True">
+                                                        <Setter Property="BorderBrush" Value="{DynamicResource Accent}"/>
+                                                    </DataTrigger>
+                                                </Style.Triggers>
+                                            </Style>
+                                        </Button.Style>
+                                        <!-- A tiny sell screen drawn in the theme's own colours -->
+                                        <Border Style="{x:Null}" Background="{Binding Ground}" CornerRadius="8" Padding="12" TextElement.FontFamily="{Binding Font}">
+                                            <StackPanel>
+                                                <Grid Height="72">
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition/>
+                                                        <ColumnDefinition Width="6"/>
+                                                        <ColumnDefinition/>
+                                                        <ColumnDefinition Width="6"/>
+                                                        <ColumnDefinition/>
+                                                        <ColumnDefinition Width="10"/>
+                                                        <ColumnDefinition Width="1.3*"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <Border Style="{x:Null}" Background="{Binding Tile1}" CornerRadius="6"/>
+                                                    <Border Style="{x:Null}" Grid.Column="2" Background="{Binding Tile2}" CornerRadius="6"/>
+                                                    <Border Style="{x:Null}" Grid.Column="4" Background="{Binding Tile3}" CornerRadius="6"/>
+                                                    <Border Style="{x:Null}" Grid.Column="6" Background="{Binding Panel}" BorderBrush="{Binding Line}" BorderThickness="1" CornerRadius="6" Padding="6">
+                                                        <Border Style="{x:Null}" Background="{Binding Accent}" CornerRadius="4" VerticalAlignment="Bottom" Height="22">
+                                                            <TextBlock Text="Pay" FontSize="13" FontWeight="SemiBold" Foreground="{Binding OnAccent}"
+                                                                       HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                                                        </Border>
+                                                    </Border>
+                                                </Grid>
+                                                <DockPanel Margin="2,10,0,0">
+                                                    <TextBlock DockPanel.Dock="Right" Text="✓" FontSize="22" FontWeight="Bold" Foreground="{Binding AccentDark}"
+                                                               Visibility="{Binding IsSelected, Converter={StaticResource BoolToVisibility}}"/>
+                                                    <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontBase}" FontWeight="SemiBold" Foreground="{Binding Text}"/>
+                                                </DockPanel>
+                                                <TextBlock Text="{Binding Description}" FontSize="15" Foreground="{Binding Muted}" Margin="2,2,0,0"
+                                                           TextWrapping="Wrap" Height="40" HorizontalAlignment="Left"/>
+                                            </StackPanel>
+                                        </Border>
+                                    </Button>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- Shop -->
+                <Border>
+                    <StackPanel>
+                        <TextBlock Text="Shop name" Style="{StaticResource Heading}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <TextBox Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}" Width="440" MaxLength="40"/>
+                            <Button Content="Save" Margin="12,0,0,0" Command="{Binding SaveShopNameCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- PIN -->
+                <Border>
+                    <StackPanel>
+                        <TextBlock Text="Change PIN" Style="{StaticResource Heading}"/>
+                        <StackPanel Orientation="Horizontal" Margin="0,10,0,0">
+                            <StackPanel>
+                                <TextBlock Text="New PIN" Style="{StaticResource MutedText}"/>
+                                <TextBox Text="{Binding NewPin, UpdateSourceTrigger=PropertyChanged}" Width="200" MaxLength="8"/>
+                            </StackPanel>
+                            <StackPanel Margin="12,0,0,0">
+                                <TextBlock Text="Same PIN again" Style="{StaticResource MutedText}"/>
+                                <TextBox Text="{Binding NewPinAgain, UpdateSourceTrigger=PropertyChanged}" Width="200" MaxLength="8"/>
+                            </StackPanel>
+                            <Button Content="Change PIN" Margin="12,0,0,0" VerticalAlignment="Bottom" Command="{Binding SavePinCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Selling -->
+                <Border>
+                    <StackPanel>
+                        <TextBlock Text="Selling" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="Senior Citizen / PWD discount (percent)" Style="{StaticResource Label}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Text="{Binding DiscountText, UpdateSourceTrigger=PropertyChanged}" Width="120"/>
+                            <TextBlock Text="%" VerticalAlignment="Center" Margin="8,0,0,0" FontSize="{StaticResource FontLarge}"/>
+                            <Button Content="Save" Margin="12,0,0,0" Command="{Binding SaveDiscountCommand}"/>
+                        </StackPanel>
+                        <TextBlock Text="Currency" Style="{StaticResource Label}"/>
+                        <StackPanel Orientation="Horizontal">
+                            <ComboBox ItemsSource="{Binding Currencies}" SelectedItem="{Binding SelectedCurrency}" DisplayMemberPath="DisplayName" Width="300"/>
+                            <Button Content="Save" Margin="12,0,0,0" Command="{Binding SaveCurrencyCommand}"/>
+                        </StackPanel>
+                    </StackPanel>
+                </Border>
+
+                <!-- Backups -->
+                <Border>
+                    <StackPanel>
+                        <TextBlock Text="Backups" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="SnackPOS makes a copy of your data every day and when it closes." Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
+                        <TextBlock Text="{Binding ExtraFolderText}" Margin="0,10,0,0"/>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Back up now" Style="{StaticResource PrimaryButton}" Margin="0,0,12,8" Command="{Binding BackupNowCommand}"/>
+                            <Button Content="Choose USB / second folder…" Margin="0,0,12,8" Command="{Binding ChooseExtraFolderCommand}"/>
+                            <Button Content="Stop copying there" Style="{StaticResource QuietButton}" Margin="0,0,12,8" Command="{Binding ClearExtraFolderCommand}"
+                                    Visibility="{Binding HasExtraFolder, Converter={StaticResource BoolToVisibility}}"/>
+                        </WrapPanel>
+                        <StackPanel Orientation="Horizontal" Margin="0,4,0,0">
+                            <TextBlock Text="Keep the last" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                            <TextBox Text="{Binding KeepText, UpdateSourceTrigger=PropertyChanged}" Width="100"/>
+                            <TextBlock Text="backups" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                            <Button Content="Save" Margin="12,0,0,0" Command="{Binding SaveKeepCommand}"/>
+                        </StackPanel>
+
+                        <TextBlock Text="Recent backups" Style="{StaticResource Label}" Margin="0,20,0,6"/>
+                        <ItemsControl ItemsSource="{Binding Backups}">
+                            <ItemsControl.ItemTemplate>
+                                <DataTemplate DataType="vm:BackupRow">
+                                    <Border BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="0,6" Margin="0" CornerRadius="0" Background="Transparent">
+                                        <DockPanel>
+                                            <Button DockPanel.Dock="Right" Content="Restore…" Style="{StaticResource QuietButton}" MinHeight="48" Padding="14,4"
+                                                    Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}"
+                                                    CommandParameter="{Binding}"/>
+                                            <TextBlock VerticalAlignment="Center">
+                                                <Run Text="{Binding WhenText, Mode=OneWay}" FontWeight="SemiBold"/>
+                                                <Run Text="{Binding ReasonText, Mode=OneWay}" Foreground="{DynamicResource Muted}"/>
+                                                <Run Text="{Binding SizeText, Mode=OneWay}" Foreground="{DynamicResource Muted}" FontSize="{StaticResource FontSmall}"/>
+                                            </TextBlock>
+                                        </DockPanel>
+                                    </Border>
+                                </DataTemplate>
+                            </ItemsControl.ItemTemplate>
+                        </ItemsControl>
+                    </StackPanel>
+                </Border>
+
+                <!-- About -->
+                <Border>
+                    <StackPanel>
+                        <TextBlock Text="About" Style="{StaticResource Heading}"/>
+                        <TextBlock Text="{Binding VersionText}" Margin="0,8,0,0"/>
+                        <TextBlock Style="{StaticResource MutedText}">
+                            <Run Text="Data folder:"/>
+                            <Run Text="{Binding DataFolder, Mode=OneWay}"/>
+                        </TextBlock>
+                        <WrapPanel Margin="0,12,0,0">
+                            <Button Content="Open data folder" Style="{StaticResource QuietButton}" Margin="0,0,12,0" Command="{Binding OpenDataFolderCommand}"/>
+                            <Button Content="Check for a new version" Margin="0,0,12,0" Command="{Binding CheckUpdatesCommand}"
+                                    Visibility="{Binding CanCheckUpdates, Converter={StaticResource BoolToVisibility}}"/>
+                        </WrapPanel>
+                    </StackPanel>
+                </Border>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

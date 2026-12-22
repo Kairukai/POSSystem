@@ -1,0 +1,84 @@
+<UserControl x:Class="SnackPOS.App.Views.StockItemEditorView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SnackPOS.App.ViewModels"
+             xmlns:views="clr-namespace:SnackPOS.App.Views"
+             xmlns:infra="clr-namespace:SnackPOS.App.Infrastructure"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:StockItemEditorViewModel}">
+    <DockPanel>
+        <views:PageHeader DockPanel.Dock="Top" Title="{Binding Title}" BackCommand="{Binding BackCommand}"/>
+        <Border DockPanel.Dock="Bottom" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,1,0,0" Padding="40,12">
+            <DockPanel>
+                <Button Content="Remove" Style="{StaticResource DangerButton}" Command="{Binding RemoveCommand}">
+                    <Button.Visibility>
+                        <MultiBinding Converter="{StaticResource AllTrueToVisibility}">
+                            <Binding Path="IsExisting"/>
+                            <Binding Path="CanChooseUnit"/>
+                        </MultiBinding>
+                    </Button.Visibility>
+                </Button>
+                <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button Content="Cancel" Style="{StaticResource QuietButton}" MinWidth="140" Command="{Binding BackCommand}"/>
+                    <Button Content="Save" Style="{StaticResource PrimaryButton}" MinWidth="200" Margin="12,0,0,0" Command="{Binding SaveCommand}"/>
+                </StackPanel>
+            </DockPanel>
+        </Border>
+        <ScrollViewer VerticalScrollBarVisibility="Auto">
+            <StackPanel Margin="40,8,40,32" MaxWidth="900" HorizontalAlignment="Left" MinWidth="700">
+                <Border Background="{DynamicResource AccentSoft}" CornerRadius="{DynamicResource RadiusSmall}" Padding="16,12" Margin="0,16,0,0"
+                        Visibility="{Binding IsSoldAsIs, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Foreground="{DynamicResource AccentDark}"
+                               Text="This is a menu item sold as-is. Its price is changed in Menu. Changing the name here changes it on the menu too."/>
+                </Border>
+
+                <TextBlock Text="Name" Style="{StaticResource Label}"/>
+                <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" infra:FocusOnLoad.Enabled="True"/>
+
+                <StackPanel Visibility="{Binding CanChooseUnit, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="How do you measure it?" Style="{StaticResource Label}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <Button Style="{StaticResource PillButton}" Content="Grams" Tag="{Binding IsGrams}" Command="{Binding GramsCommand}"/>
+                        <Button Style="{StaticResource PillButton}" Content="ml" Tag="{Binding IsMl}" Command="{Binding MlCommand}"/>
+                        <Button Style="{StaticResource PillButton}" Content="Pieces" Tag="{Binding IsPieces}" Command="{Binding PiecesCommand}"/>
+                    </StackPanel>
+                    <TextBlock Text="Grams for coffee, sugar, powder. ml for milk, syrup, water. Pieces for cups, straws, eggs." Style="{StaticResource MutedText}"/>
+                </StackPanel>
+
+                <TextBlock Text="Do you buy it in packs (box, bag, bottle)?" Style="{StaticResource Label}"/>
+                <StackPanel Orientation="Horizontal">
+                    <Button Style="{StaticResource PillButton}" Content="No" Tag="{Binding BuyInPacks, Converter={StaticResource Not}}" Command="{Binding NoPacksCommand}"/>
+                    <Button Style="{StaticResource PillButton}" Content="Yes" Tag="{Binding BuyInPacks}" Command="{Binding PacksCommand}"/>
+                </StackPanel>
+                <StackPanel Orientation="Horizontal" Visibility="{Binding BuyInPacks, Converter={StaticResource BoolToVisibility}}">
+                    <StackPanel>
+                        <TextBlock Text="What is the pack called?" Style="{StaticResource Label}" Margin="0,4,0,6"/>
+                        <TextBox Text="{Binding PackName, UpdateSourceTrigger=PropertyChanged}" Width="240" MaxLength="20"/>
+                    </StackPanel>
+                    <StackPanel Margin="24,0,0,0">
+                        <TextBlock Text="How much is in one?" Style="{StaticResource Label}" Margin="0,4,0,6"/>
+                        <StackPanel Orientation="Horizontal">
+                            <TextBox Text="{Binding PackSizeText, UpdateSourceTrigger=PropertyChanged}" Width="160"/>
+                            <TextBlock Text="{Binding UnitText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                        </StackPanel>
+                    </StackPanel>
+                </StackPanel>
+
+                <TextBlock Text="Warn me when it gets down to" Style="{StaticResource Label}"/>
+                <StackPanel Orientation="Horizontal">
+                    <TextBox Text="{Binding LowStockText, UpdateSourceTrigger=PropertyChanged}" Width="160"/>
+                    <TextBlock Text="{Binding UnitText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                </StackPanel>
+
+                <StackPanel Visibility="{Binding IsNew, Converter={StaticResource BoolToVisibility}}">
+                    <TextBlock Text="How much do you have now? (you can leave this empty)" Style="{StaticResource Label}"/>
+                    <StackPanel Orientation="Horizontal">
+                        <TextBox Text="{Binding StartingText, UpdateSourceTrigger=PropertyChanged}" Width="160"/>
+                        <TextBlock Text="{Binding UnitText}" VerticalAlignment="Center" Margin="10,0,0,0"/>
+                    </StackPanel>
+                </StackPanel>
+            </StackPanel>
+        </ScrollViewer>
+    </DockPanel>
+</UserControl>

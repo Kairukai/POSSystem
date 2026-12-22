@@ -1,0 +1,12 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:infra="clr-namespace:SnackPOS.App.Infrastructure">
+    <infra:BoolToVisibility x:Key="BoolToVisibility"/>
+    <infra:BoolToVisibility x:Key="InverseBoolToVisibility" Invert="True"/>
+    <infra:NullToVisibility x:Key="NullToVisibility"/>
+    <infra:ZeroToVisibility x:Key="ZeroToVisibility"/>
+    <infra:NotConverter x:Key="Not"/>
+    <infra:AllTrueToVisibility x:Key="AllTrueToVisibility"/>
+    <infra:EqualsConverter x:Key="EqualsConverter"/>
+    <infra:IsNullConverter x:Key="IsNull"/>
+</ResourceDictionary>

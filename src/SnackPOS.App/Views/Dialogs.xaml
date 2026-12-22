@@ -1,0 +1,134 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:infra="clr-namespace:SnackPOS.App.Infrastructure"
+                    xmlns:vm="clr-namespace:SnackPOS.App.ViewModels">
+    <!-- Small in-window dialogs. Bigger ones (Pay, editors) are UserControls in this folder. -->
+
+    <DataTemplate DataType="{x:Type infra:MessageDialogViewModel}">
+        <StackPanel MaxWidth="620">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Heading}" Margin="0,0,0,12"
+                       Visibility="{Binding HasTitle, Converter={StaticResource BoolToVisibility}}"/>
+            <TextBlock Text="{Binding Message}" FontSize="{StaticResource FontLarge}"/>
+            <Button Content="{Binding OkText}" Style="{StaticResource PrimaryButton}" HorizontalAlignment="Right" MinWidth="160"
+                    Margin="0,28,0,0" Command="{Binding OkCommand}" IsDefault="True"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type infra:ConfirmDialogViewModel}">
+        <StackPanel MaxWidth="640">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}"/>
+            <TextBlock Text="{Binding Message}" FontSize="{StaticResource FontBase}" Foreground="{DynamicResource Muted}" Margin="0,12,0,0"
+                       Visibility="{Binding HasMessage, Converter={StaticResource BoolToVisibility}}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,28,0,0">
+                <Button Content="{Binding NoText}" Style="{StaticResource QuietButton}" MinWidth="160" Command="{Binding NoCommand}"/>
+                <Button Content="{Binding YesText}" MinWidth="200" Margin="12,0,0,0" Command="{Binding YesCommand}">
+                    <Button.Style>
+                        <Style TargetType="Button" BasedOn="{StaticResource PrimaryButton}">
+                            <Style.Triggers>
+                                <DataTrigger Binding="{Binding IsDanger}" Value="True">
+                                    <Setter Property="Background" Value="{DynamicResource Danger}"/>
+                                    <Setter Property="BorderBrush" Value="{DynamicResource Danger}"/>
+                                </DataTrigger>
+                            </Style.Triggers>
+                        </Style>
+                    </Button.Style>
+                </Button>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type infra:TextInputDialogViewModel}">
+        <StackPanel Width="560">
+            <TextBlock Text="{Binding Title}" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}"/>
+            <TextBlock Text="{Binding Prompt}" Style="{StaticResource Label}"/>
+            <TextBox x:Name="Input" Text="{Binding Text, UpdateSourceTrigger=PropertyChanged}" MaxLength="60"
+                     infra:FocusOnLoad.Enabled="True"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,28,0,0">
+                <Button Content="Cancel" Style="{StaticResource QuietButton}" MinWidth="140" Command="{Binding CancelCommand}"/>
+                <Button Content="{Binding OkText}" Style="{StaticResource PrimaryButton}" MinWidth="160" Margin="12,0,0,0"
+                        Command="{Binding OkCommand}" IsDefault="True"/>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:PinDialogViewModel}">
+        <StackPanel Width="380">
+            <TextBlock Text="Enter your PIN" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}" HorizontalAlignment="Center"/>
+            <Border Background="{DynamicResource Subtle}" CornerRadius="{DynamicResource RadiusSmall}" Height="70" Margin="0,18,0,0">
+                <TextBlock Text="{Binding Dots}" FontSize="34" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+            </Border>
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" Margin="0,10,0,0" TextAlignment="Center"
+                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"/>
+            <UniformGrid Columns="3" Margin="0,16,0,0">
+                <UniformGrid.Resources>
+                    <Style TargetType="Button" BasedOn="{StaticResource ButtonBase}">
+                        <Setter Property="Margin" Value="4"/>
+                        <Setter Property="Height" Value="72"/>
+                        <Setter Property="FontSize" Value="{StaticResource FontTitle}"/>
+                        <Setter Property="Command" Value="{Binding DigitCommand}"/>
+                        <Setter Property="CommandParameter" Value="{Binding Content, RelativeSource={RelativeSource Self}}"/>
+                    </Style>
+                </UniformGrid.Resources>
+                <Button Content="1"/><Button Content="2"/><Button Content="3"/>
+                <Button Content="4"/><Button Content="5"/><Button Content="6"/>
+                <Button Content="7"/><Button Content="8"/><Button Content="9"/>
+                <Button Content="⌫" Command="{Binding BackspaceCommand}" CommandParameter="{x:Null}" Background="{DynamicResource Subtle}" BorderBrush="Transparent"/>
+                <Button Content="0"/>
+                <Button Content="OK" Command="{Binding OkCommand}" CommandParameter="{x:Null}" Style="{StaticResource PrimaryButton}"
+                        Margin="4" Height="72" FontSize="{StaticResource FontLarge}"/>
+            </UniformGrid>
+            <Button Content="Cancel" Style="{StaticResource QuietButton}" Margin="4,16,4,0" Command="{Binding CancelCommand}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:SizePickerViewModel}">
+        <StackPanel MinWidth="520">
+            <TextBlock Text="{Binding ItemName}" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}"/>
+            <TextBlock Text="Which size?" Style="{StaticResource MutedText}" FontSize="{StaticResource FontBase}" Margin="0,4,0,16"/>
+            <ItemsControl ItemsSource="{Binding Sizes}">
+                <ItemsControl.ItemsPanel>
+                    <ItemsPanelTemplate>
+                        <UniformGrid Rows="1"/>
+                    </ItemsPanelTemplate>
+                </ItemsControl.ItemsPanel>
+                <ItemsControl.ItemTemplate>
+                    <DataTemplate>
+                        <Button Margin="0,0,12,0" Height="130" MinWidth="150" Background="{DynamicResource AccentSoft}" BorderBrush="Transparent"
+                                Command="{Binding DataContext.PickCommand, RelativeSource={RelativeSource AncestorType=ItemsControl}}"
+                                CommandParameter="{Binding}">
+                            <StackPanel>
+                                <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontTitle}" FontWeight="SemiBold" HorizontalAlignment="Center"/>
+                                <TextBlock Text="{Binding PriceText}" FontSize="{StaticResource FontLarge}" Foreground="{DynamicResource AccentDark}"
+                                           HorizontalAlignment="Center" Margin="0,4,0,0"/>
+                            </StackPanel>
+                        </Button>
+                    </DataTemplate>
+                </ItemsControl.ItemTemplate>
+            </ItemsControl>
+            <Button Content="Back" Style="{StaticResource QuietButton}" HorizontalAlignment="Left" MinWidth="140" Margin="0,20,0,0"
+                    Command="{Binding CancelCommand}"/>
+        </StackPanel>
+    </DataTemplate>
+
+    <DataTemplate DataType="{x:Type vm:QuickStockItemViewModel}">
+        <StackPanel Width="620">
+            <TextBlock Text="New stock item" Style="{StaticResource Heading}" FontSize="{StaticResource FontTitle}"/>
+            <TextBlock Text="Something you buy and use up, like coffee beans, milk or cups." Style="{StaticResource MutedText}" Margin="0,4,0,0"/>
+            <TextBlock Text="Name" Style="{StaticResource Label}"/>
+            <TextBox Text="{Binding Name, UpdateSourceTrigger=PropertyChanged}" MaxLength="60" infra:FocusOnLoad.Enabled="True"/>
+            <TextBlock Text="How do you measure it?" Style="{StaticResource Label}"/>
+            <StackPanel Orientation="Horizontal">
+                <Button Style="{StaticResource PillButton}" Content="Grams" Tag="{Binding IsGrams}" Command="{Binding GramsCommand}"/>
+                <Button Style="{StaticResource PillButton}" Content="ml" Tag="{Binding IsMl}" Command="{Binding MlCommand}"/>
+                <Button Style="{StaticResource PillButton}" Content="Pieces" Tag="{Binding IsPieces}" Command="{Binding PiecesCommand}"/>
+            </StackPanel>
+            <TextBlock Text="You can add pack size and low-stock warning later in Stock." Style="{StaticResource MutedText}"/>
+            <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}" Margin="0,12,0,0"
+                       Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}"/>
+            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,24,0,0">
+                <Button Content="Cancel" Style="{StaticResource QuietButton}" MinWidth="140" Command="{Binding CancelCommand}"/>
+                <Button Content="Add" Style="{StaticResource PrimaryButton}" MinWidth="160" Margin="12,0,0,0" Command="{Binding OkCommand}"/>
+            </StackPanel>
+        </StackPanel>
+    </DataTemplate>
+</ResourceDictionary>

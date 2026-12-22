@@ -1,0 +1,75 @@
+<UserControl x:Class="SnackPOS.App.Views.MenuAdminView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SnackPOS.App.ViewModels"
+             xmlns:views="clr-namespace:SnackPOS.App.Views"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:MenuAdminViewModel}">
+    <DockPanel>
+        <views:PageHeader DockPanel.Dock="Top" Title="Menu"/>
+        <Border DockPanel.Dock="Top" Padding="40,20,40,0">
+            <DockPanel>
+                <Button Content="+ Add menu item" Style="{StaticResource PrimaryButton}" Command="{Binding AddCommand}"/>
+                <Button Content="Categories" Margin="12,0,0,0" Command="{Binding OpenCategoriesCommand}"/>
+                <CheckBox Content="Show removed items" IsChecked="{Binding ShowRemoved}" HorizontalAlignment="Right"/>
+            </DockPanel>
+        </Border>
+        <Grid>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <ItemsControl ItemsSource="{Binding Groups}" Margin="40,16,40,24">
+                    <ItemsControl.ItemTemplate>
+                        <DataTemplate DataType="vm:MenuGroup">
+                            <StackPanel Margin="0,8,0,8">
+                                <TextBlock Text="{Binding Name}" Style="{StaticResource Heading}" Margin="0,0,0,8"/>
+                                <ItemsControl ItemsSource="{Binding Items}">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate DataType="vm:MenuRow">
+                                            <Border Style="{StaticResource Card}" Padding="20,12" Margin="0,0,0,8">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Name}" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                                            <TextBlock Text="(removed)" Foreground="{DynamicResource Danger}" Margin="10,0,0,0" VerticalAlignment="Center"
+                                                                       Visibility="{Binding IsRemoved, Converter={StaticResource BoolToVisibility}}"/>
+                                                        </StackPanel>
+                                                        <TextBlock Text="{Binding PricesText}" Foreground="{DynamicResource AccentDark}" FontWeight="SemiBold"/>
+                                                        <TextBlock Text="{Binding Description}" Style="{StaticResource MutedText}"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                        <StackPanel Orientation="Horizontal" Visibility="{Binding IsActive, Converter={StaticResource BoolToVisibility}}">
+                                                            <Button Content="▲" Style="{StaticResource QuietButton}" Width="60" Padding="0" Margin="0,0,8,0" ToolTip="Move up"
+                                                                    Command="{Binding DataContext.MoveUpCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                            <Button Content="▼" Style="{StaticResource QuietButton}" Width="60" Padding="0" Margin="0,0,16,0" ToolTip="Move down"
+                                                                    Command="{Binding DataContext.MoveDownCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                            <Button Content="Edit" MinWidth="120"
+                                                                    Command="{Binding DataContext.EditCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                        </StackPanel>
+                                                        <Button Content="Put back on the menu" Visibility="{Binding IsRemoved, Converter={StaticResource BoolToVisibility}}"
+                                                                Command="{Binding DataContext.RestoreCommand, RelativeSource={RelativeSource AncestorType=UserControl}}" CommandParameter="{Binding}"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </StackPanel>
+                        </DataTemplate>
+                    </ItemsControl.ItemTemplate>
+                </ItemsControl>
+            </ScrollViewer>
+            <Border Style="{StaticResource Card}" Margin="40,16" VerticalAlignment="Top" Padding="28"
+                    Visibility="{Binding IsEmpty, Converter={StaticResource BoolToVisibility}}">
+                <StackPanel>
+                    <TextBlock Text="No menu items yet" Style="{StaticResource Heading}"/>
+                    <TextBlock Foreground="{DynamicResource Muted}" Margin="0,8,0,0"
+                               Text="Tap “+ Add menu item”. For packaged snacks choose “Sold as-is”. For drinks or food you make, choose “Made from ingredients” and list what one serving uses."/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

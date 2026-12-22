@@ -1,0 +1,37 @@
+<UserControl x:Class="SnackPOS.App.Views.PrintPreviewView"
+             xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+             xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+             xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+             xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+             xmlns:vm="clr-namespace:SnackPOS.App.ViewModels"
+             xmlns:views="clr-namespace:SnackPOS.App.Views"
+             mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PrintPreviewViewModel}">
+    <DockPanel>
+        <views:PageHeader DockPanel.Dock="Top" Title="{Binding Title}"/>
+        <Border DockPanel.Dock="Top" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="40,12">
+            <DockPanel>
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding PrintCommand}" MinWidth="220"
+                        AutomationProperties.Name="Print">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="&#xE749;" FontFamily="{StaticResource IconFont}" FontSize="20" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                        <TextBlock Text="Print" VerticalAlignment="Center"/>
+                    </StackPanel>
+                </Button>
+                <TextBlock VerticalAlignment="Center" Style="{StaticResource MutedText}" Margin="0,0,24,0"
+                           Text="This is how it will look on paper. Tap Print, choose your printer, then OK. To save it as a file instead, choose “Microsoft Print to PDF”."/>
+            </DockPanel>
+        </Border>
+        <!-- The "paper" -->
+        <Grid Width="810" HorizontalAlignment="Center" Margin="0,24,0,24">
+        <Border Background="White" CornerRadius="4">
+            <Border.Effect>
+                <DropShadowEffect BlurRadius="24" ShadowDepth="3" Direction="270" Opacity="0.18"/>
+            </Border.Effect>
+        </Border>
+        <Border Background="White" CornerRadius="4">
+            <FlowDocumentScrollViewer Document="{Binding Document}" IsToolBarVisible="False" Zoom="100"
+                                      VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled" IsSelectionEnabled="False"/>
+        </Border>
+        </Grid>
+    </DockPanel>
+</UserControl>

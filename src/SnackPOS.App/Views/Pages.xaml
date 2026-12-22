@@ -1,0 +1,192 @@
+<ResourceDictionary xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+                    xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+                    xmlns:infra="clr-namespace:SnackPOS.App.Infrastructure"
+                    xmlns:vm="clr-namespace:SnackPOS.App.ViewModels"
+                    xmlns:views="clr-namespace:SnackPOS.App.Views">
+    <!-- Which view shows which view model. -->
+
+    <DataTemplate DataType="{x:Type vm:SellViewModel}"><views:SellView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PayViewModel}"><views:PayView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:PrintPreviewViewModel}"><views:PrintPreviewView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MenuAdminViewModel}"><views:MenuAdminView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:MenuItemEditorViewModel}"><views:MenuItemEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CategoriesViewModel}"><views:CategoriesView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StockViewModel}"><views:StockView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StockItemEditorViewModel}"><views:StockItemEditorView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StockChangeViewModel}"><views:StockChangeView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:StockHistoryViewModel}"><views:StockHistoryView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SalesHistoryViewModel}"><views:SalesHistoryView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SaleDetailsViewModel}"><views:SaleDetailsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:ReportsViewModel}"><views:ReportsView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:CashCountViewModel}"><views:CashCountView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:SettingsViewModel}"><views:SettingsView/></DataTemplate>
+
+    <!-- ===== First start ===== -->
+    <DataTemplate DataType="{x:Type vm:FirstRunViewModel}">
+        <Grid>
+            <Border Style="{StaticResource Card}" Width="640" Padding="40" HorizontalAlignment="Center" VerticalAlignment="Center">
+                <StackPanel>
+                    <TextBlock Text="Welcome to SnackPOS" Style="{StaticResource Title}"/>
+                    <TextBlock Text="Two quick things before you start." Foreground="{DynamicResource Muted}" Margin="0,6,0,0"/>
+
+                    <TextBlock Text="What is your shop called?" Style="{StaticResource Label}" Margin="0,24,0,6"/>
+                    <TextBox Text="{Binding ShopName, UpdateSourceTrigger=PropertyChanged}" MaxLength="40" infra:FocusOnLoad.Enabled="True"/>
+
+                    <TextBlock Text="Choose a PIN (4 to 8 numbers)" Style="{StaticResource Label}" Margin="0,20,0,2"/>
+                    <TextBlock Text="The PIN protects prices, stock and reports. Write it down somewhere safe." Style="{StaticResource MutedText}" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Pin, UpdateSourceTrigger=PropertyChanged}" MaxLength="8"/>
+                    <TextBlock Text="Type the same PIN again" Style="{StaticResource Label}"/>
+                    <TextBox Text="{Binding PinAgain, UpdateSourceTrigger=PropertyChanged}" MaxLength="8"/>
+
+                    <Border Background="{DynamicResource DangerSoft}" CornerRadius="{DynamicResource RadiusSmall}" Padding="14,10" Margin="0,16,0,0"
+                            Visibility="{Binding HasError, Converter={StaticResource BoolToVisibility}}">
+                        <TextBlock Text="{Binding Error}" Foreground="{DynamicResource Danger}"/>
+                    </Border>
+
+                    <Button Content="Start selling" Style="{StaticResource PrimaryButton}" Height="72" Margin="0,28,0,0"
+                            FontSize="{StaticResource FontLarge}" Command="{Binding StartCommand}" IsDefault="True"/>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </DataTemplate>
+
+    <!-- ===== More (admin menu) ===== -->
+    <DataTemplate DataType="{x:Type vm:MoreViewModel}">
+        <DockPanel>
+            <views:PageHeader DockPanel.Dock="Top" Title="More"/>
+            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                <StackPanel Margin="40,28" MaxWidth="1200">
+                    <!-- Today at a glance -->
+                    <DockPanel Margin="0,0,0,14">
+                        <TextBlock Text="Today" Style="{StaticResource Heading}" VerticalAlignment="Center"/>
+                        <Button DockPanel.Dock="Right" HorizontalAlignment="Right" Background="{DynamicResource WarnSoft}" BorderBrush="Transparent"
+                                Foreground="{DynamicResource Warn}" Command="{Binding OpenLowStockCommand}" MinHeight="48" Padding="18,4"
+                                Visibility="{Binding HasLowStock, Converter={StaticResource BoolToVisibility}}">
+                            <StackPanel Orientation="Horizontal">
+                                <TextBlock Text="&#xE7BA;" FontFamily="{StaticResource IconFont}" FontSize="18" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                <TextBlock Text="{Binding LowStockText, StringFormat={}{0} – see them}" VerticalAlignment="Center"/>
+                            </StackPanel>
+                        </Button>
+                    </DockPanel>
+                    <UniformGrid Columns="4" Margin="0,0,-16,0">
+                        <UniformGrid.Resources>
+                            <Style TargetType="Border" BasedOn="{StaticResource Card}">
+                                <Setter Property="Margin" Value="0,0,16,0"/>
+                                <Setter Property="Padding" Value="22,18"/>
+                            </Style>
+                        </UniformGrid.Resources>
+                        <Border>
+                            <StackPanel>
+                                <TextBlock Text="Sales today" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding TodayTotal}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="{Binding TodaySalesCount}" Style="{StaticResource MutedText}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border>
+                            <StackPanel>
+                                <TextBlock Text="Average sale" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding TodayAverage}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="per customer" Style="{StaticResource MutedText}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border>
+                            <StackPanel>
+                                <TextBlock Text="Cash" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding TodayCash}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="cash payments" Style="{StaticResource MutedText}"/>
+                            </StackPanel>
+                        </Border>
+                        <Border>
+                            <StackPanel>
+                                <TextBlock Text="GCash" Style="{StaticResource MutedText}"/>
+                                <TextBlock Text="{Binding TodayGCash}" FontSize="{StaticResource FontTitle}" FontWeight="Bold" Margin="0,4,0,0"/>
+                                <TextBlock Text="paid by phone" Style="{StaticResource MutedText}"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <!-- Sections -->
+                    <TextBlock Text="Manage" Style="{StaticResource Heading}" Margin="0,32,0,14"/>
+                    <UniformGrid Columns="3" Margin="0,0,-16,0">
+                        <UniformGrid.Resources>
+                            <Style TargetType="Button" BasedOn="{StaticResource TileButton}">
+                                <Setter Property="Height" Value="132"/>
+                                <Setter Property="Margin" Value="0,0,16,16"/>
+                                <Setter Property="Padding" Value="22,18"/>
+                            </Style>
+                            <Style x:Key="NavIcon" TargetType="Border">
+                                <Setter Property="Width" Value="56"/>
+                                <Setter Property="Height" Value="56"/>
+                                <Setter Property="CornerRadius" Value="{DynamicResource RadiusSmall}"/>
+                                <Setter Property="Background" Value="{DynamicResource AccentSoft}"/>
+                                <Setter Property="Margin" Value="0,0,18,0"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                            <Style x:Key="NavGlyph" TargetType="TextBlock">
+                                <Setter Property="FontFamily" Value="{StaticResource IconFont}"/>
+                                <Setter Property="FontSize" Value="26"/>
+                                <Setter Property="Foreground" Value="{DynamicResource AccentDark}"/>
+                                <Setter Property="HorizontalAlignment" Value="Center"/>
+                                <Setter Property="VerticalAlignment" Value="Center"/>
+                            </Style>
+                        </UniformGrid.Resources>
+                        <Button Command="{Binding OpenMenuCommand}" AutomationProperties.Name="Menu">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE8FD;" Style="{StaticResource NavGlyph}"/></Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Menu" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="What you sell, prices, sizes" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Command="{Binding OpenStockCommand}" AutomationProperties.Name="Stock">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE7B8;" Style="{StaticResource NavGlyph}"/></Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Stock" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="What you buy, restock, count" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Command="{Binding OpenSalesCommand}" AutomationProperties.Name="Sales">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE8C7;" Style="{StaticResource NavGlyph}"/></Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Sales" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Every sale, cancel a sale" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Command="{Binding OpenReportsCommand}" AutomationProperties.Name="Reports">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE9D2;" Style="{StaticResource NavGlyph}"/></Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Reports" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Totals, best sellers, print" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Command="{Binding OpenCashCountCommand}" AutomationProperties.Name="Cash count">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE8EF;" Style="{StaticResource NavGlyph}"/></Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Cash count" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="End of day: check the drawer" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Command="{Binding OpenSettingsCommand}" AutomationProperties.Name="Settings">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE713;" Style="{StaticResource NavGlyph}"/></Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="Settings" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Look, shop name, PIN, backups" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                    </UniformGrid>
+                </StackPanel>
+            </ScrollViewer>
+        </DockPanel>
+    </DataTemplate>
+</ResourceDictionary>
