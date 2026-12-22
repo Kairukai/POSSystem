@@ -7,9 +7,12 @@ using SnackPOS.App.Infrastructure.Printing;
 namespace SnackPOS.App.ViewModels;
 
 /// <summary>Shows a report as it will look on paper, with one big Print button (Windows print dialog).</summary>
-public sealed partial class PrintPreviewViewModel(ShopContext ctx, ShellViewModel shell, PrintableReport report)
+/// <param name="returnTo">The page "Back" returns to (the one that opened the preview).</param>
+public sealed partial class PrintPreviewViewModel(ShopContext ctx, ShellViewModel shell, PrintableReport report, PageViewModel returnTo)
     : PageViewModel(ctx, shell)
 {
+    public IRelayCommand BackCommand => new RelayCommand(() => Shell.Navigate(returnTo));
+
     /// <summary>Preview width: A4 at 96 dpi.</summary>
     public const double PreviewWidth = 794;
 

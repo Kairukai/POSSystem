@@ -24,7 +24,7 @@ public sealed partial class StockViewModel(ShopContext ctx, ShellViewModel shell
     /// <summary>Prints the list as shown: the whole stock list, or a shopping list when "only low" is ticked.</summary>
     [RelayCommand]
     private void Print() => Shell.Navigate(new PrintPreviewViewModel(Ctx, Shell,
-        Infrastructure.Printing.ReportDocuments.StockList(Ctx, OnlyLow)));
+        Infrastructure.Printing.ReportDocuments.StockList(Ctx, OnlyLow), this));
 
     partial void OnOnlyLowChanged(bool value) => Load();
 

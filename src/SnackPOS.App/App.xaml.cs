@@ -77,6 +77,7 @@ public partial class App : Application
         services.AddSingleton<InventoryService>();
         services.AddSingleton<SalesService>();
         services.AddSingleton<ReportService>();
+        services.AddSingleton<ExpenseService>();
         services.AddSingleton<UpdateService>();
         services.AddSingleton<ShopContext>();
         services.AddSingleton<ShellViewModel>();

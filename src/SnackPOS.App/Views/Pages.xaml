@@ -8,6 +8,7 @@
     <DataTemplate DataType="{x:Type vm:SellViewModel}"><views:SellView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:PayViewModel}"><views:PayView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:PrintPreviewViewModel}"><views:PrintPreviewView/></DataTemplate>
+    <DataTemplate DataType="{x:Type vm:EndOfMonthViewModel}"><views:EndOfMonthView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:MenuAdminViewModel}"><views:MenuAdminView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:MenuItemEditorViewModel}"><views:MenuItemEditorView/></DataTemplate>
     <DataTemplate DataType="{x:Type vm:CategoriesViewModel}"><views:CategoriesView/></DataTemplate>
@@ -110,7 +111,7 @@
                     <UniformGrid Columns="3" Margin="0,0,-16,0">
                         <UniformGrid.Resources>
                             <Style TargetType="Button" BasedOn="{StaticResource TileButton}">
-                                <Setter Property="Height" Value="132"/>
+                                <Setter Property="Height" Value="116"/>
                                 <Setter Property="Margin" Value="0,0,16,16"/>
                                 <Setter Property="Padding" Value="22,18"/>
                             </Style>
@@ -172,6 +173,15 @@
                                 <StackPanel VerticalAlignment="Center">
                                     <TextBlock Text="Cash count" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
                                     <TextBlock Text="End of day: check the drawer" Style="{StaticResource MutedText}"/>
+                                </StackPanel>
+                            </DockPanel>
+                        </Button>
+                        <Button Command="{Binding OpenEndOfMonthCommand}" AutomationProperties.Name="End of month">
+                            <DockPanel VerticalAlignment="Center">
+                                <Border Style="{StaticResource NavIcon}"><TextBlock Text="&#xE787;" Style="{StaticResource NavGlyph}"/></Border>
+                                <StackPanel VerticalAlignment="Center">
+                                    <TextBlock Text="End of month" FontSize="{StaticResource FontLarge}" FontWeight="SemiBold"/>
+                                    <TextBlock Text="Sales, rent and bills, what's left" Style="{StaticResource MutedText}"/>
                                 </StackPanel>
                             </DockPanel>
                         </Button>

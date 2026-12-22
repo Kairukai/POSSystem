@@ -7,7 +7,7 @@
              xmlns:views="clr-namespace:SnackPOS.App.Views"
              mc:Ignorable="d" d:DataContext="{d:DesignInstance vm:PrintPreviewViewModel}">
     <DockPanel>
-        <views:PageHeader DockPanel.Dock="Top" Title="{Binding Title}"/>
+        <views:PageHeader DockPanel.Dock="Top" Title="{Binding Title}" BackCommand="{Binding BackCommand}"/>
         <Border DockPanel.Dock="Top" Background="{DynamicResource Panel}" BorderBrush="{DynamicResource Line}" BorderThickness="0,0,0,1" Padding="40,12">
             <DockPanel>
                 <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Command="{Binding PrintCommand}" MinWidth="220"
